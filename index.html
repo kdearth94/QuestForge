@@ -125,8 +125,13 @@
         <div id="savedGamesList" class="space-y-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
       </div>
 
+      <!-- Resume Active Session (if backed out unintentionally) -->
+      <button id="loginResumeGameBtn" type="button" class="hidden tap-btn w-full rounded-xl border border-emerald-500/40 bg-emerald-950/35 py-2 text-xs font-semibold text-emerald-200 hover:border-emerald-400">
+        ← Resume Active Game
+      </button>
+
       <!-- Role Selection Buttons -->
-      <div class="grid grid-cols-2 gap-2">
+      <div id="loginRoleGrid" class="grid grid-cols-2 gap-2">
         <button id="loginRoleDmBtn" type="button" class="tap-btn rounded-xl border border-amber-500/50 bg-amber-950/35 p-3 text-left space-y-1 hover:border-amber-400">
           <div class="text-xs font-bold text-amber-200">Game Leader</div>
           <div class="text-[10px] text-slate-300">Full edit, shop, monsters &amp; DM controls</div>
@@ -139,6 +144,10 @@
 
       <!-- Player Setup / Full Character Creator (shown when Player role selected) -->
       <div id="loginPlayerPicker" class="hidden space-y-2.5 text-xs max-h-[54vh] overflow-y-auto pr-1">
+        <div class="flex items-center justify-between">
+          <button id="loginBackFromPlayerBtn" type="button" class="tap-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400">← Back to Roles</button>
+          <span class="text-[10px] text-slate-400">Draft stays saved</span>
+        </div>
         <!-- Existing Hero Picker (only shown if characters already exist) -->
         <div id="loginExistingHeroBox" class="hidden space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
           <div class="flex items-center justify-between">
@@ -151,9 +160,9 @@
 
         <!-- Inline Character Creator right on the Login Screen -->
         <div id="loginCreatorBox" class="space-y-2.5 rounded-xl border border-teal-500/35 bg-slate-950/75 p-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-display text-xs font-bold text-teal-300">Create Your Character</span>
-            <span class="text-[10px] text-slate-400">Customize before joining</span>
+            <button id="loginBackToPickerBtn" type="button" class="hidden text-[10px] font-semibold text-slate-300 hover:text-amber-300">← Back to Heroes</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -218,6 +227,33 @@
             </div>
           </div>
 
+          <!-- Multiclass (Optional — Subclasses unlock in-game at Level 3!) -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="text-slate-400 block mb-0.5 text-[10px]">Multiclass (Optional)</label>
+              <select id="lcMultiClass" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white">
+                <option value="">None</option>
+                <option value="Fighter">Fighter</option>
+                <option value="Rogue">Rogue</option>
+                <option value="Ranger">Ranger</option>
+                <option value="Cleric">Cleric</option>
+                <option value="Wizard">Wizard</option>
+                <option value="Paladin">Paladin</option>
+                <option value="Barbarian">Barbarian</option>
+                <option value="Bard">Bard</option>
+                <option value="Druid">Druid</option>
+                <option value="Warlock">Warlock</option>
+                <option value="Sorcerer">Sorcerer</option>
+                <option value="Monk">Monk</option>
+              </select>
+            </div>
+            <div id="lcMultiRow" class="hidden">
+              <label class="text-slate-400 block mb-0.5 text-[10px]">2nd Lv</label>
+              <input id="lcMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+            </div>
+          </div>
+          <p class="text-[10px] text-amber-300/80 italic">Subclasses unlock inside active gameplay when a class reaches Level 3.</p>
+
           <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Ability Scores</span>
@@ -272,6 +308,7 @@
       <!-- DM PIN Unlock (shown when DM role selected) -->
       <div id="loginDmPinBox" class="hidden space-y-2 text-xs">
         <div class="flex items-center justify-between">
+          <button id="loginBackFromDmBtn" type="button" class="tap-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400">← Back to Roles</button>
           <label class="text-slate-400">DM PIN (Default: <span class="text-amber-300 font-mono">1234</span>)</label>
         </div>
         <input id="loginDmPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (default 1234)" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-center font-mono text-sm tracking-widest text-white" />
@@ -408,6 +445,12 @@
             <button id="longRestBtn" type="button" class="tap-btn rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300">Long Rest</button>
           </div>
         </div>
+
+        <!-- In-Game Level 3 Subclass Unlock Banner -->
+        <button id="heroSubclassUnlockBanner" type="button" class="hidden tap-btn w-full rounded-xl border border-amber-400/60 bg-amber-950/35 px-3 py-2 text-left text-xs font-semibold text-amber-200 flex items-center justify-between gap-2">
+          <span>★ Subclass Unlocked! Tap to choose your Level 3 subclass.</span>
+          <span class="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] uppercase">Pick</span>
+        </button>
 
         <!-- HP Bar -->
         <div>
@@ -1010,6 +1053,65 @@
           <label class="text-slate-400 block mb-1">Ancestry / Class / Level / Background</label>
           <input id="eHeroMeta" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white" />
         </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Class</label>
+            <select id="eHeroClass" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1.5 text-white">
+              <option value="Fighter">Fighter</option>
+              <option value="Rogue">Rogue</option>
+              <option value="Ranger">Ranger</option>
+              <option value="Cleric">Cleric</option>
+              <option value="Wizard">Wizard</option>
+              <option value="Paladin">Paladin</option>
+              <option value="Barbarian">Barbarian</option>
+              <option value="Bard">Bard</option>
+              <option value="Druid">Druid</option>
+              <option value="Warlock">Warlock</option>
+              <option value="Sorcerer">Sorcerer</option>
+              <option value="Monk">Monk</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Level</label>
+            <input id="eHeroLevel" type="number" value="1" min="1" max="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Subclass</label>
+            <select id="eHeroSubclass" disabled class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-1.5 py-1.5 text-slate-400 disabled:opacity-60">
+              <option value="">Lv 3+</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Multiclass</label>
+            <select id="eHeroMultiClass" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1.5 text-white">
+              <option value="">None</option>
+              <option value="Fighter">Fighter</option>
+              <option value="Rogue">Rogue</option>
+              <option value="Ranger">Ranger</option>
+              <option value="Cleric">Cleric</option>
+              <option value="Wizard">Wizard</option>
+              <option value="Paladin">Paladin</option>
+              <option value="Barbarian">Barbarian</option>
+              <option value="Bard">Bard</option>
+              <option value="Druid">Druid</option>
+              <option value="Warlock">Warlock</option>
+              <option value="Sorcerer">Sorcerer</option>
+              <option value="Monk">Monk</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">2nd Lv</label>
+            <input id="eHeroMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">2nd Sub</label>
+            <select id="eHeroMultiSubclass" disabled class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-1.5 py-1.5 text-slate-400 disabled:opacity-60">
+              <option value="">Lv 3+</option>
+            </select>
+          </div>
+        </div>
         <div class="grid grid-cols-4 gap-2">
           <div><label class="text-slate-400 block mb-1">Max HP</label><input id="eHeroMaxHp" type="number" min="1" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" /></div>
           <div><label class="text-slate-400 block mb-1">AC</label><input id="eHeroAc" type="number" min="1" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" /></div>
@@ -1147,6 +1249,31 @@
             <input id="pHeroLevel" type="number" value="1" min="1" max="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-center text-white" />
           </div>
         </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="text-slate-400 block mb-1">Multiclass (Optional)</label>
+            <select id="pHeroMultiClass" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white">
+              <option value="">None</option>
+              <option value="Fighter">Fighter</option>
+              <option value="Rogue">Rogue</option>
+              <option value="Ranger">Ranger</option>
+              <option value="Cleric">Cleric</option>
+              <option value="Wizard">Wizard</option>
+              <option value="Paladin">Paladin</option>
+              <option value="Barbarian">Barbarian</option>
+              <option value="Bard">Bard</option>
+              <option value="Druid">Druid</option>
+              <option value="Warlock">Warlock</option>
+              <option value="Sorcerer">Sorcerer</option>
+              <option value="Monk">Monk</option>
+            </select>
+          </div>
+          <div id="pMultiRow" class="hidden">
+            <label class="text-slate-400 block mb-1">2nd Lv</label>
+            <input id="pHeroMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+          </div>
+        </div>
+        <p class="text-[10px] text-amber-300/80 italic">Subclasses are chosen in-game via Edit Stats once a class hits Level 3.</p>
 
         <!-- Ability Scores -->
         <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2">
@@ -1896,6 +2023,47 @@
       ]
     };
 
+    const CLASS_SUBCLASSES = {
+      Fighter: ['Champion', 'Battle Master', 'Eldritch Knight'],
+      Rogue: ['Thief', 'Assassin', 'Arcane Trickster'],
+      Ranger: ['Hunter', 'Beast Master', 'Gloom Stalker'],
+      Cleric: ['Life Domain', 'Light Domain', 'War Domain'],
+      Wizard: ['Evocation', 'Abjuration', 'Divination'],
+      Paladin: ['Oath of Devotion', 'Oath of Vengeance', 'Oath of the Ancients'],
+      Barbarian: ['Berserker', 'Totem Warrior'],
+      Bard: ['College of Lore', 'College of Valor'],
+      Druid: ['Circle of the Land', 'Circle of the Moon'],
+      Warlock: ['The Fiend', 'The Archfey', 'The Great Old One'],
+      Sorcerer: ['Draconic Bloodline', 'Wild Magic'],
+      Monk: ['Way of the Open Hand', 'Way of Shadow']
+    };
+
+    function syncSubclassSelect(className, level, selectEl, labelEl, currentVal) {
+      if (!selectEl) return;
+      const lvl = Number(level) || 1;
+      if (lvl < 3 || !className || !CLASS_SUBCLASSES[className]) {
+        selectEl.disabled = true;
+        selectEl.classList.add('text-slate-400');
+        selectEl.classList.remove('text-white');
+        selectEl.innerHTML = '<option value="">Unlocks at Level 3</option>';
+        if (labelEl) labelEl.textContent = '(Lv 3+)';
+      } else {
+        const list = CLASS_SUBCLASSES[className];
+        selectEl.disabled = false;
+        selectEl.classList.remove('text-slate-400');
+        selectEl.classList.add('text-white');
+        selectEl.innerHTML = '<option value="">Select subclass…</option>' +
+          list.map(sc => `<option value="${sc}" ${sc === currentVal ? 'selected' : ''}>${sc}</option>`).join('');
+        if (labelEl) labelEl.textContent = '(Unlocked!)';
+      }
+    }
+
+    function formatHeroMeta({ race, cls, level, subclass, multiClass, multiLevel, multiSub, bg }) {
+      const primary = `${cls}${subclass && level >= 3 ? ` (${subclass})` : ''} Lv ${level}`;
+      const secondary = multiClass ? ` / ${multiClass}${multiSub && multiLevel >= 3 ? ` (${multiSub})` : ''} Lv ${multiLevel}` : '';
+      return `${race || 'Hero'} ${primary}${secondary}${bg ? ' · ' + bg : ''}`;
+    }
+
     const DEFAULT_SHOP = [
       { name: 'Potion of Healing (2d4+2)', price: 50, cat: 'Potion' },
       { name: 'Rations (5 days)', price: 2, cat: 'Gear' },
@@ -2492,6 +2660,9 @@
       });
 
       document.getElementById('heroName').textContent = h.name;
+      const needsSub = ((h.level || 1) >= 3 && !h.subclass) || (h.multiClass && (h.multiLevel || 1) >= 3 && !h.multiSub);
+      const subBanner = document.getElementById('heroSubclassUnlockBanner');
+      if (subBanner) subBanner.classList.toggle('hidden', !needsSub);
       document.getElementById('heroMeta').textContent = h.meta;
       document.getElementById('heroHpReadout').textContent = `${h.hp} / ${h.maxHp} HP`;
       const pct = Math.max(0, Math.min(100, Math.round((h.hp / Math.max(1, h.maxHp)) * 100)));
@@ -2643,7 +2814,7 @@
           const initials = occupant ? occupant.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '';
           cells.push(`
             <button type="button" data-r="${r}" data-c="${c}" class="${cls}">
-              ${isFog ? '☁' : isWall ? '▪' : occupant ? `<span>${initials}</span><span class="text-[8px] font-normal opacity-80">${occupant.hp}</span>` : ''}
+              ${isFog ? '☁' : isWall ? '▪' : occupant ? `<span>${initials}</span>${(isDM() || occupant.team === 'ally') ? `<span class="text-[8px] font-normal opacity-80">${occupant.hp}</span>` : ''}` : ''}
             </button>
           `);
         }
@@ -2653,13 +2824,16 @@
       const selUnit = sorted.find(u => u.id === state.selectedUnitId);
       if (selBar) {
         if (selUnit) {
-          selBar.innerHTML = `
+          const canSeeHp = isDM() || selUnit.team === 'ally';
+          selBar.innerHTML = canSeeHp ? `
             <span class="font-semibold text-slate-200 truncate">Selected: <span class="text-amber-300">${selUnit.name}</span> (${selUnit.hp}/${selUnit.maxHp} HP)</span>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-quick-hp="-5" class="sel-hp-btn rounded bg-red-950/70 border border-red-900/50 px-2 py-1 text-[11px] font-bold text-red-300">-5</button>
               <button type="button" data-quick-hp="-2" class="sel-hp-btn rounded bg-red-950/50 border border-red-900/40 px-2 py-1 text-[11px] font-bold text-red-200">-2</button>
               <button type="button" data-quick-hp="3" class="sel-hp-btn rounded bg-emerald-950/50 border border-emerald-900/40 px-2 py-1 text-[11px] font-bold text-emerald-200">+3</button>
             </div>
+          ` : `
+            <span class="font-semibold text-slate-200 truncate">${selUnit.name} <span class="text-slate-400">· DM controlled</span></span>
           `;
           selBar.querySelectorAll('.sel-hp-btn').forEach(b => {
             b.addEventListener('click', () => {
@@ -2707,6 +2881,10 @@
           }
 
           if (occupant) {
+            if (!isDM() && occupant.team === 'enemy') {
+              showToast('Only the DM can move enemies.');
+              return;
+            }
             state.selectedUnitId = occupant.id;
             saveState();
             renderPlay();
@@ -2716,6 +2894,10 @@
 
           const selected = state.combatants.find(u => u.id === state.selectedUnitId);
           if (selected && !state.walls.includes(key)) {
+            if (!isDM() && selected.team === 'enemy') {
+              showToast('Only the DM can move enemies.');
+              return;
+            }
             selected.row = r;
             selected.col = c;
             saveState();
@@ -2756,21 +2938,21 @@
                     <span class="text-sm font-bold text-white truncate">${u.name}</span>
                     ${active ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Turn</span>' : ''}
                   </div>
-                  <div class="text-[11px] text-slate-400">AC ${u.ac} · ${u.hp}/${u.maxHp} HP</div>
+                  <div class="text-[11px] text-slate-400">${(isDM() || u.team === 'ally') ? `AC ${u.ac} · ${u.hp}/${u.maxHp} HP` : `AC ${u.ac} · ${u.hp <= 0 ? 'Fallen' : pct <= 50 ? 'Bloodied' : 'Active'}`}</div>
                 </div>
               </button>
+              ${(isDM() || u.team === 'ally') ? `
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-uid="${u.id}" data-delta="-5" class="unit-hp-btn h-7 w-7 rounded-lg bg-red-950/60 border border-red-900/50 text-[11px] font-bold text-red-300">-5</button>
                 <button type="button" data-uid="${u.id}" data-delta="-1" class="unit-hp-btn h-7 w-7 rounded-lg bg-red-950/40 border border-red-900/30 text-[11px] font-bold text-red-200">-1</button>
                 <button type="button" data-uid="${u.id}" data-delta="1" class="unit-hp-btn h-7 w-7 rounded-lg bg-emerald-950/40 border border-emerald-900/30 text-[11px] font-bold text-emerald-200">+1</button>
-                <button type="button" data-rm-uid="${u.id}" class="rm-unit-btn h-7 w-7 rounded-lg bg-slate-800 text-slate-400 hover:text-red-300 flex items-center justify-center" title="Remove">
-                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                </button>
-              </div>
+                ${isDM() ? `<button type="button" data-rm-uid="${u.id}" class="rm-unit-btn h-7 w-7 rounded-lg bg-slate-800 text-slate-400 hover:text-red-300 flex items-center justify-center" title="Remove"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
+              </div>` : `<span class="text-[10px] font-semibold uppercase tracking-wider text-rose-300/70">DM</span>`}
             </div>
+            ${(isDM() || u.team === 'ally') ? `
             <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-900">
               <div class="h-full ${u.team === 'ally' ? 'bg-teal-400' : 'bg-rose-500'} transition-all" style="width:${pct}%"></div>
-            </div>
+            </div>` : ''}
             <div class="mt-2 flex flex-wrap gap-1.5">
               ${CONDITIONS.map(cond => {
                 const has = u.conditions?.includes(cond);
@@ -2784,6 +2966,11 @@
 
       list.querySelectorAll('.select-unit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          const u = state.combatants.find(x => x.id === btn.dataset.selectUid);
+          if (u && !isDM() && u.team === 'enemy') {
+            showToast('Only the DM can control enemies.');
+            return;
+          }
           state.selectedUnitId = btn.dataset.selectUid;
           saveState();
           renderPlay();
@@ -3478,6 +3665,12 @@
         if (state.activeHeroId) sel.value = state.activeHeroId;
       }
       renderLoginCreatorSkills();
+      const resumeBtn = document.getElementById('loginResumeGameBtn');
+      if (resumeBtn) resumeBtn.classList.toggle('hidden', !state.loggedIn);
+      document.getElementById('loginRoleGrid')?.classList.remove('hidden');
+      document.getElementById('loginPlayerPicker')?.classList.add('hidden');
+      document.getElementById('loginDmPinBox')?.classList.add('hidden');
+      document.getElementById('loginBackToPickerBtn')?.classList.toggle('hidden', !hasHeroes);
       document.getElementById('loginPinError').classList.add('hidden');
       document.getElementById('appShell')?.classList.add('hidden');
       ov.classList.remove('hidden');
@@ -3961,11 +4154,26 @@
         });
       });
     }
+    document.getElementById('heroSubclassUnlockBanner')?.addEventListener('click', () => {
+      document.getElementById('editHeroBtn')?.click();
+    });
     document.getElementById('editHeroBtn').addEventListener('click', () => {
       const h = getActiveHero();
       document.getElementById('eHeroPlayer').value = h.player || 'Player';
       document.getElementById('eHeroName').value = h.name;
       document.getElementById('eHeroMeta').value = h.meta;
+      const eCls = document.getElementById('eHeroClass');
+      const eLvl = document.getElementById('eHeroLevel');
+      const eSub = document.getElementById('eHeroSubclass');
+      const eMCls = document.getElementById('eHeroMultiClass');
+      const eMLvl = document.getElementById('eHeroMultiLevel');
+      const eMSub = document.getElementById('eHeroMultiSubclass');
+      if (eCls) eCls.value = h.cls || 'Fighter';
+      if (eLvl) eLvl.value = h.level || 1;
+      if (eMCls) eMCls.value = h.multiClass || '';
+      if (eMLvl) eMLvl.value = h.multiLevel || 1;
+      syncSubclassSelect(eCls?.value, eLvl?.value, eSub, null, h.subclass || '');
+      syncSubclassSelect(eMCls?.value, eMLvl?.value, eMSub, null, h.multiSub || '');
       document.getElementById('eHeroMaxHp').value = h.maxHp;
       document.getElementById('eHeroAc').value = h.ac;
       document.getElementById('eHeroSpeed').value = h.speed || 30;
@@ -4002,7 +4210,13 @@
       const h = getActiveHero();
       h.player = document.getElementById('eHeroPlayer').value.trim() || h.player || 'Player';
       h.name = document.getElementById('eHeroName').value.trim() || h.name;
-      h.meta = document.getElementById('eHeroMeta').value.trim() || h.meta;
+      h.cls = document.getElementById('eHeroClass')?.value || h.cls || 'Fighter';
+      h.level = Math.max(1, Math.min(20, Number(document.getElementById('eHeroLevel')?.value) || 1));
+      h.subclass = h.level >= 3 ? (document.getElementById('eHeroSubclass')?.value || '') : '';
+      h.multiClass = document.getElementById('eHeroMultiClass')?.value || '';
+      h.multiLevel = Math.max(1, Number(document.getElementById('eHeroMultiLevel')?.value) || 1);
+      h.multiSub = (h.multiClass && h.multiLevel >= 3) ? (document.getElementById('eHeroMultiSubclass')?.value || '') : '';
+      h.meta = formatHeroMeta({ race: h.race || '', cls: h.cls, level: h.level, subclass: h.subclass, multiClass: h.multiClass, multiLevel: h.multiLevel, multiSub: h.multiSub, bg: h.bg || '' });
       h.maxHp = Math.max(1, Number(document.getElementById('eHeroMaxHp').value) || h.maxHp);
       h.hp = Math.min(h.hp, h.maxHp);
       h.ac = Math.max(1, Number(document.getElementById('eHeroAc').value) || h.ac);
@@ -4321,12 +4535,20 @@
         CHA: Math.max(1, Math.min(30, Number(document.getElementById('pStatCHA').value) || 10))
       };
 
+      const subclass = '';
+      const multiClass = document.getElementById('pHeroMultiClass')?.value || '';
+      const multiLevel = Math.max(1, Number(document.getElementById('pHeroMultiLevel')?.value) || 1);
+      const multiSub = '';
+      const totalLvl = lvl + (multiClass ? multiLevel : 0);
+      const profCalc = 2 + Math.floor((totalLvl - 1) / 4);
+      const metaStr = formatHeroMeta({ race, cls, level: lvl, subclass, multiClass, multiLevel, multiSub, bg });
       const newHero = {
         id: 'p-' + Date.now(),
         player: pName,
         name: hName,
-        meta: `${race} ${cls} · Level ${lvl} · ${bg}`,
-        hp: maxHp, maxHp, ac, speed, prof,
+        race, cls, level: lvl, subclass, multiClass, multiLevel, multiSub, bg,
+        meta: metaStr,
+        hp: maxHp, maxHp, ac, speed, prof: profCalc,
         stats,
         proficientSkills: [...creatorSkills],
         slots: [{ name: slotName, total: slotCount, used: 0 }],
@@ -4854,12 +5076,31 @@
       showToast(`New code: ${state.roomCode}`);
     });
     document.getElementById('loginRoleDmBtn')?.addEventListener('click', () => {
+      document.getElementById('loginRoleGrid')?.classList.add('hidden');
       document.getElementById('loginDmPinBox').classList.remove('hidden');
       document.getElementById('loginPlayerPicker').classList.add('hidden');
     });
     document.getElementById('loginRolePlayerBtn')?.addEventListener('click', () => {
+      document.getElementById('loginRoleGrid')?.classList.add('hidden');
       document.getElementById('loginPlayerPicker').classList.remove('hidden');
       document.getElementById('loginDmPinBox').classList.add('hidden');
+    });
+    document.getElementById('loginBackFromPlayerBtn')?.addEventListener('click', () => {
+      document.getElementById('loginPlayerPicker').classList.add('hidden');
+      document.getElementById('loginRoleGrid')?.classList.remove('hidden');
+    });
+    document.getElementById('loginBackFromDmBtn')?.addEventListener('click', () => {
+      document.getElementById('loginDmPinBox').classList.add('hidden');
+      document.getElementById('loginRoleGrid')?.classList.remove('hidden');
+    });
+    document.getElementById('loginBackToPickerBtn')?.addEventListener('click', () => {
+      document.getElementById('loginCreatorBox')?.classList.add('hidden');
+      document.getElementById('loginExistingHeroBox')?.classList.remove('hidden');
+    });
+    document.getElementById('loginResumeGameBtn')?.addEventListener('click', () => {
+      enterGameScreen();
+      renderAll();
+      showToast('Resumed your active game!');
     });
     function enterGameScreen() {
       const ov = document.getElementById('loginOverlay');
@@ -4967,7 +5208,9 @@
     });
 
     document.getElementById('loginShowCreatorBtn')?.addEventListener('click', () => {
-      document.getElementById('loginCreatorBox')?.classList.toggle('hidden');
+      document.getElementById('loginExistingHeroBox')?.classList.add('hidden');
+      document.getElementById('loginCreatorBox')?.classList.remove('hidden');
+      document.getElementById('loginBackToPickerBtn')?.classList.toggle('hidden', !state.heroes.length);
       renderLoginCreatorSkills();
     });
     document.getElementById('lcStdArrayBtn')?.addEventListener('click', () => {
@@ -5007,12 +5250,20 @@
         WIS: Math.max(1, Math.min(30, Number(document.getElementById('lcWIS').value) || 10)),
         CHA: Math.max(1, Math.min(30, Number(document.getElementById('lcCHA').value) || 10))
       };
+      const subclass = '';
+      const multiClass = document.getElementById('lcMultiClass')?.value || '';
+      const multiLevel = Math.max(1, Number(document.getElementById('lcMultiLevel')?.value) || 1);
+      const multiSub = '';
+      const totalLvl = lvl + (multiClass ? multiLevel : 0);
+      const profCalc = 2 + Math.floor((totalLvl - 1) / 4);
+      const metaStr = formatHeroMeta({ race, cls, level: lvl, subclass, multiClass, multiLevel, multiSub, bg });
       const newHero = {
         id: 'p-' + Date.now(),
         player: pName,
         name: hName,
-        meta: `${race} ${cls} · Level ${lvl} · ${bg}`,
-        hp: maxHp, maxHp, ac, speed: 30, prof, gp, sp: 0,
+        race, cls, level: lvl, subclass, multiClass, multiLevel, multiSub, bg,
+        meta: metaStr,
+        hp: maxHp, maxHp, ac, speed: 30, prof: profCalc, gp, sp: 0,
         stats,
         proficientSkills: [...lcSkills],
         slots: [{ name: 'Class Feature Uses', total: 2, used: 0 }],
@@ -5040,6 +5291,31 @@
     document.getElementById('loginSaveCurrentBtn')?.addEventListener('click', () => upsertCurrentSaveSlot(false));
     document.getElementById('loginNewGameBtn')?.addEventListener('click', startNewSaveSlot);
     document.getElementById('dmSaveSlotBtn')?.addEventListener('click', () => upsertCurrentSaveSlot(false));
+
+    // Live Subclass (Lv 3+) & Multiclass Listeners
+    function bindSubMulti(clsId, lvlId, subId, subLblId, mClsId, mRowId, mLvlId, mSubId, mSubLblId) {
+      const update = () => {
+        const cls = document.getElementById(clsId)?.value;
+        const lvl = document.getElementById(lvlId)?.value;
+        const sub = document.getElementById(subId);
+        const subLbl = subLblId ? document.getElementById(subLblId) : null;
+        syncSubclassSelect(cls, lvl, sub, subLbl, sub?.value || '');
+        const mCls = document.getElementById(mClsId)?.value;
+        const mRow = mRowId ? document.getElementById(mRowId) : null;
+        if (mRow) mRow.classList.toggle('hidden', !mCls);
+        const mLvl = document.getElementById(mLvlId)?.value;
+        const mSub = document.getElementById(mSubId);
+        const mSubLbl = mSubLblId ? document.getElementById(mSubLblId) : null;
+        syncSubclassSelect(mCls, mLvl, mSub, mSubLbl, mSub?.value || '');
+      };
+      [clsId, lvlId, mClsId, mLvlId].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', update);
+        document.getElementById(id)?.addEventListener('input', update);
+      });
+    }
+    bindSubMulti('lcClass', 'lcLevel', 'lcSubclass', 'lcSubLockLabel', 'lcMultiClass', 'lcMultiRow', 'lcMultiLevel', 'lcMultiSubclass', 'lcMultiSubLabel');
+    bindSubMulti('pHeroClass', 'pHeroLevel', 'pHeroSubclass', 'pSubLockLabel', 'pHeroMultiClass', 'pMultiRow', 'pHeroMultiLevel', 'pHeroMultiSubclass', 'pMultiSubLabel');
+    bindSubMulti('eHeroClass', 'eHeroLevel', 'eHeroSubclass', null, 'eHeroMultiClass', null, 'eHeroMultiLevel', 'eHeroMultiSubclass', null);
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
