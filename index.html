@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>QuestForge — Mobile D&amp;D Companion</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QuestForge" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -80,12 +86,6 @@
       backdrop-filter: blur(4px);
     }
   </style>
-  <meta name="theme-color" content="#0d1117" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="QuestForge" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
 </head>
 <body>
   <!-- SCREEN 1: FULL-SCREEN LOGIN & ROLE SELECTION -->
@@ -334,17 +334,9 @@
           <p id="headerSubtitle" class="text-[11px] text-slate-400 mt-0.5">Lyra Vance · Lv 3 Ranger</p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="openLoginBtn" type="button"
-          class="tap-btn flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/35 px-2 py-1.5 text-[11px] font-semibold text-amber-200">
-          <span id="roleHeaderBadge">DM</span>
-        </button>
-        <button id="muteToggleBtn" type="button" aria-label="Toggle Sound"
-          class="tap-btn flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-slate-300 hover:border-amber-500/50 hover:text-amber-300">
-          <i id="muteIcon" data-lucide="volume-2" class="h-4 w-4"></i>
-        </button>
+      <div class="flex items-center">
         <button id="heroQuickHpBtn" type="button"
-          class="tap-btn flex items-center gap-1.5 rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">
+          class="tap-btn flex items-center gap-1.5 rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-300">
           <i data-lucide="heart" class="h-3.5 w-3.5"></i>
           <span id="headerHpText">26/28</span>
         </button>
@@ -430,6 +422,18 @@
       <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-900/90 p-1 border border-slate-800">
         <button id="heroSubSheetBtn" type="button" class="hero-sub-btn rounded-lg py-1.5 text-xs font-semibold transition bg-amber-500/20 text-amber-300">Character Sheet</button>
         <button id="heroSubBagBtn" type="button" class="hero-sub-btn rounded-lg py-1.5 text-xs font-semibold transition text-slate-400">Bag &amp; Shop</button>
+      </div>
+
+      <!-- Visible Party Members Summary (for Players & DM) -->
+      <div id="heroPartyBanner" class="glass-card px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs border-teal-500/25">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider text-teal-300 font-bold flex items-center gap-1.5">
+            <i data-lucide="users" class="h-3 w-3"></i>
+            <span>Adventurers (<span id="headerPartyCount">0</span>)</span>
+          </div>
+          <div id="heroPartyNamesList" class="text-slate-200 truncate mt-0.5">No heroes yet</div>
+        </div>
+        <button id="heroOpenPartyBtn" type="button" class="shrink-0 rounded-lg border border-teal-500/40 bg-teal-950/40 px-2.5 py-1 text-[11px] font-semibold text-teal-200">View All</button>
       </div>
 
       <div id="heroSubSheetPanel" class="space-y-4">
@@ -532,30 +536,67 @@
 
       <!-- PERSONAL INVENTORY & PURCHASING SHOP -->
       <div id="heroSubBagPanel" class="hidden space-y-4">
-        <!-- Personal Coin Pouch -->
+        <!-- Personal Trackable Coin Pouch -->
         <div class="glass-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 id="bagOwnerHeading" class="font-display text-base font-bold text-amber-300">Lyra's Pouch</h3>
-              <p class="text-[11px] text-slate-400">Individual coins &amp; quest gold</p>
+              <h3 id="bagOwnerHeading" class="font-display text-base font-bold text-amber-300">Hero’s Coin Pouch</h3>
+              <p class="text-[11px] text-slate-400">Tracks funds added &amp; withdrawn automatically</p>
             </div>
             <div class="text-right">
-              <div class="text-lg font-bold text-amber-300 leading-none"><span id="heroGoldVal">18</span> GP</div>
-              <div class="text-[11px] text-slate-300 mt-0.5"><span id="heroSilverVal">45</span> SP</div>
+              <div class="text-xs font-bold text-amber-300 leading-none">Total <span id="heroTotalGpVal">0</span> GP</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Live balance</div>
             </div>
           </div>
-          <div id="heroCoinManualControls" class="grid grid-cols-5 gap-1.5 text-[11px] font-bold">
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="rounded-lg border border-sky-500/30 bg-sky-950/20 py-1.5 px-1">
+              <div class="text-[9px] uppercase font-bold text-sky-300">PP</div>
+              <div id="heroPlatVal" class="text-sm font-bold text-white">0</div>
+            </div>
+            <div class="rounded-lg border border-amber-500/40 bg-amber-950/25 py-1.5 px-1">
+              <div class="text-[9px] uppercase font-bold text-amber-300">GP</div>
+              <div id="heroGoldVal" class="text-sm font-bold text-amber-200">0</div>
+            </div>
+            <div class="rounded-lg border border-slate-600/50 bg-slate-900/70 py-1.5 px-1">
+              <div class="text-[9px] uppercase font-bold text-slate-300">SP</div>
+              <div id="heroSilverVal" class="text-sm font-bold text-white">0</div>
+            </div>
+            <div class="rounded-lg border border-orange-700/40 bg-orange-950/20 py-1.5 px-1">
+              <div class="text-[9px] uppercase font-bold text-orange-300">CP</div>
+              <div id="heroCopperVal" class="text-sm font-bold text-white">0</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="flex items-center justify-between rounded-lg border border-emerald-900/40 bg-emerald-950/20 px-2.5 py-1.5">
+              <span class="text-emerald-300/90 font-semibold">Added</span>
+              <span id="heroCoinAddedVal" class="font-bold text-emerald-300">+0 GP</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg border border-rose-900/40 bg-rose-950/20 px-2.5 py-1.5">
+              <span class="text-rose-300/90 font-semibold">Withdrawn</span>
+              <span id="heroCoinWithdrawnVal" class="font-bold text-rose-300">-0 GP</span>
+            </div>
+          </div>
+          <div id="heroCoinManualControls" class="grid grid-cols-6 gap-1 text-[10px] font-bold">
             <button type="button" data-hcoin="gp" data-delta="-10" class="hcoin-btn tap-btn rounded-lg border border-red-900/50 bg-red-950/40 py-1.5 text-red-300">-10g</button>
             <button type="button" data-hcoin="gp" data-delta="-1" class="hcoin-btn tap-btn rounded-lg border border-red-900/40 bg-red-950/25 py-1.5 text-red-200">-1g</button>
             <button type="button" data-hcoin="gp" data-delta="1" class="hcoin-btn tap-btn rounded-lg border border-emerald-900/40 bg-emerald-950/25 py-1.5 text-emerald-200">+1g</button>
             <button type="button" data-hcoin="gp" data-delta="10" class="hcoin-btn tap-btn rounded-lg border border-emerald-900/50 bg-emerald-950/40 py-1.5 text-emerald-300">+10g</button>
             <button type="button" data-hcoin="sp" data-delta="5" class="hcoin-btn tap-btn rounded-lg border border-slate-700 bg-slate-800 py-1.5 text-slate-200">+5s</button>
+            <button type="button" data-hcoin="cp" data-delta="10" class="hcoin-btn tap-btn rounded-lg border border-orange-800/50 bg-orange-950/30 py-1.5 text-orange-200">+10c</button>
           </div>
           <!-- Send Gold to Teammate -->
           <div class="flex items-center gap-1.5 pt-2 border-t border-slate-800">
             <select id="transferToHeroSelect" class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] text-white"></select>
             <input id="transferAmtInput" type="number" value="5" min="1" class="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-[11px] text-white" />
             <button id="transferGoldBtn" type="button" class="tap-btn rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200">Send GP</button>
+          </div>
+          <!-- Trackable Coin Activity History -->
+          <div class="border-t border-slate-800 pt-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Coin Pouch Log</span>
+              <span id="heroCoinLogCount" class="text-[10px] text-slate-500">0 entries</span>
+            </div>
+            <div id="heroCoinHistoryList" class="space-y-1 max-h-36 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
@@ -662,40 +703,12 @@
         </div>
         <div class="p-4 space-y-3">
           <p id="questSceneText" class="text-sm leading-relaxed text-slate-200"></p>
+          <div id="questRewardBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/25 px-3 py-2 text-[11px] text-amber-200 flex items-center gap-2">
+            <span class="text-amber-300 font-bold uppercase tracking-wider text-[10px]">Quest Reward</span>
+            <span id="questRewardBannerText" class="text-slate-100"></span>
+          </div>
           <div id="questLastOutcome" class="hidden rounded-xl border border-slate-700 bg-slate-900/80 p-3 text-xs text-slate-200"></div>
           <div id="questChoices" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Coin Pouch & Loot -->
-      <div class="glass-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Coin Pouch</h3>
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-amber-400">GP</span>
-              <button type="button" data-coin="gp" data-delta="-1" class="coin-btn h-6 w-6 rounded bg-slate-800 text-xs font-bold">-</button>
-              <span id="coinGp" class="w-7 text-center text-xs font-bold text-white">18</span>
-              <button type="button" data-coin="gp" data-delta="5" class="coin-btn h-6 w-6 rounded bg-slate-800 text-xs font-bold">+</button>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-slate-300">SP</span>
-              <button type="button" data-coin="sp" data-delta="-1" class="coin-btn h-6 w-6 rounded bg-slate-800 text-xs font-bold">-</button>
-              <span id="coinSp" class="w-7 text-center text-xs font-bold text-white">45</span>
-              <button type="button" data-coin="sp" data-delta="5" class="coin-btn h-6 w-6 rounded bg-slate-800 text-xs font-bold">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="border-t border-slate-800 pt-3">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Inventory &amp; Loot</h3>
-          </div>
-          <div class="flex gap-2 mb-2.5">
-            <input id="newItemInput" type="text" placeholder="Add gear or loot..." class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
-            <button id="addItemBtn" type="button" class="gold-btn rounded-lg px-3 py-1.5 text-xs">Add</button>
-          </div>
-          <ul id="inventoryList" class="space-y-1.5"></ul>
         </div>
       </div>
 
@@ -726,6 +739,17 @@
           </div>
           <button id="dmViewToggleBtn" type="button" class="tap-btn shrink-0 rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200">
             Secrets: Shown
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="dmQuickChatBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-teal-500/40 bg-teal-950/35 py-1.5 text-[11px] font-semibold text-teal-200">
+            <i data-lucide="message-square" class="h-3.5 w-3.5"></i> Table Chat
+          </button>
+          <button id="dmQuickMuteBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 py-1.5 text-[11px] font-semibold text-slate-200">
+            <i data-lucide="volume-2" class="h-3.5 w-3.5"></i> <span id="dmMuteLabel">Sound On</span>
+          </button>
+          <button id="dmQuickRoleBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/35 py-1.5 text-[11px] font-semibold text-amber-200">
+            Switch Role
           </button>
         </div>
 
@@ -836,6 +860,52 @@
         <div id="dmBestiaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
+      <!-- DM Coin Pouch & Reward Treasury -->
+      <div class="glass-card p-4 space-y-3 border border-amber-500/30">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-300">DM Coin Pouch &amp; Rewards</h3>
+            <p class="text-[10px] text-slate-400">Treasury vault to reward or withdraw player currency</p>
+          </div>
+          <button id="dmTreasuryRefillBtn" type="button" class="tap-btn rounded-lg border border-amber-500/40 bg-amber-950/40 px-2 py-1 text-[10px] font-semibold text-amber-200">+100 GP</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="rounded-lg border border-sky-500/30 bg-sky-950/20 p-1.5">
+            <div class="text-[9px] uppercase font-bold text-sky-300">PP</div>
+            <div id="dmPouchPp" class="text-sm font-bold text-white">10</div>
+          </div>
+          <div class="rounded-lg border border-amber-500/40 bg-amber-950/25 p-1.5">
+            <div class="text-[9px] uppercase font-bold text-amber-300">GP</div>
+            <div id="dmPouchGp" class="text-sm font-bold text-amber-200">500</div>
+          </div>
+          <div class="rounded-lg border border-slate-600/50 bg-slate-900/70 p-1.5">
+            <div class="text-[9px] uppercase font-bold text-slate-300">SP</div>
+            <div id="dmPouchSp" class="text-sm font-bold text-white">200</div>
+          </div>
+          <div class="rounded-lg border border-orange-700/40 bg-orange-950/20 p-1.5">
+            <div class="text-[9px] uppercase font-bold text-orange-300">CP</div>
+            <div id="dmPouchCp" class="text-sm font-bold text-white">100</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <select id="dmRewardTargetSelect" class="col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] text-white"></select>
+          <select id="dmRewardCurrencySelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] text-amber-200 font-bold">
+            <option value="gp">GP</option>
+            <option value="sp">SP</option>
+            <option value="cp">CP</option>
+            <option value="pp">PP</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <input id="dmRewardAmountInput" type="number" min="1" value="25" placeholder="Amt" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-[11px] font-bold text-white" />
+          <input id="dmRewardReasonInput" type="text" placeholder="Reason (e.g. Quest bounty)" class="col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="dmRewardSendBtn" type="button" class="tap-btn rounded-lg border border-emerald-500/50 bg-emerald-950/50 py-1.5 text-xs font-bold text-emerald-200">Reward Coins (+)</button>
+          <button id="dmRewardTakeBtn" type="button" class="tap-btn rounded-lg border border-rose-500/50 bg-rose-950/40 py-1.5 text-xs font-bold text-rose-200">Withdraw (-)</button>
+        </div>
+      </div>
+
       <!-- DM Transaction Approvals & Gold Ledger -->
       <div class="glass-card p-4 space-y-3 border-amber-500/35">
         <div class="flex items-center justify-between gap-2">
@@ -928,6 +998,22 @@
             <p class="text-xs text-slate-400">Track NPC conversations, clues, promises &amp; discoveries.</p>
           </div>
           <span id="journalCountBadge" class="shrink-0 rounded-full border border-teal-500/40 bg-teal-950/40 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">0 entries</span>
+        </div>
+
+        <!-- Moved Table Controls (Chat, Sound/Music, Switch Role) -->
+        <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800">
+          <button id="openChatBtn" type="button" class="tap-btn relative flex items-center justify-center gap-1 rounded-lg border border-teal-500/40 bg-teal-950/35 py-2 text-[11px] font-semibold text-teal-200">
+            <i data-lucide="message-square" class="h-3.5 w-3.5"></i>
+            <span>Chat</span>
+            <span id="chatCountBadge" class="hidden rounded-full bg-teal-500 px-1.5 text-[9px] font-bold text-slate-950">0</span>
+          </button>
+          <button id="muteToggleBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 py-2 text-[11px] font-semibold text-slate-200">
+            <i id="muteIcon" data-lucide="volume-2" class="h-3.5 w-3.5"></i>
+            <span id="muteTextLabel">Sound On</span>
+          </button>
+          <button id="openLoginBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/35 py-2 text-[11px] font-semibold text-amber-200">
+            <span id="roleHeaderBadge">Player</span>
+          </button>
         </div>
 
         <!-- Add Interaction Form -->
@@ -1486,8 +1572,32 @@
           <label class="text-slate-400 block mb-1">Story Narrative</label>
           <textarea id="qeTextInput" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-white"></textarea>
         </div>
+        <!-- Quest Completion Auto-Reward Settings -->
+        <div class="rounded-xl border border-amber-500/35 bg-amber-950/15 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Auto-Reward on Scene / Quest Complete</span>
+            <label class="flex items-center gap-1.5 text-[10px] text-slate-200 cursor-pointer">
+              <input id="qeRewardAutoCheck" type="checkbox" class="rounded border-slate-600 bg-slate-900 accent-amber-400" />
+              Auto-award
+            </label>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+            <label class="block"><span class="text-[9px] text-sky-300 uppercase font-bold">PP</span><input id="qeRewardPp" type="number" min="0" value="0" class="w-full rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-white" /></label>
+            <label class="block"><span class="text-[9px] text-amber-300 uppercase font-bold">GP</span><input id="qeRewardGp" type="number" min="0" value="0" class="w-full rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-white" /></label>
+            <label class="block"><span class="text-[9px] text-slate-300 uppercase font-bold">SP</span><input id="qeRewardSp" type="number" min="0" value="0" class="w-full rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-white" /></label>
+            <label class="block"><span class="text-[9px] text-orange-300 uppercase font-bold">CP</span><input id="qeRewardCp" type="number" min="0" value="0" class="w-full rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-white" /></label>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <label class="block"><span class="text-[9px] text-emerald-300 uppercase font-bold">XP</span><input id="qeRewardXp" type="number" min="0" value="0" class="w-full rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-white" /></label>
+            <label class="block col-span-2"><span class="text-[9px] text-slate-400 uppercase font-bold">Loot Item (Optional)</span><input id="qeRewardLoot" type="text" placeholder="e.g. Elder's Signet" class="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white placeholder-slate-500" /></label>
+          </div>
+          <select id="qeRewardRecipients" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white">
+            <option value="party">Award to All Party Members</option>
+            <option value="active">Award to Active Hero Only</option>
+          </select>
+        </div>
         <div class="flex gap-2">
-          <button id="qeSaveNodeBtn" type="button" class="gold-btn flex-1 rounded-lg py-1.5 text-xs">Save Scene Text</button>
+          <button id="qeSaveNodeBtn" type="button" class="gold-btn flex-1 rounded-lg py-1.5 text-xs">Save Scene &amp; Rewards</button>
           <button id="qeJumpNodeBtn" type="button" class="rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-1.5 text-xs font-semibold text-amber-200">Jump Party Here</button>
         </div>
 
@@ -1678,6 +1788,68 @@
         <button id="deleteShopItemBtn" type="button" class="hidden rounded-lg border border-rose-800/60 bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-300">Delete</button>
         <button id="cancelShopModalBtn" type="button" class="flex-1 rounded-lg border border-slate-700 bg-slate-800 py-2 text-xs font-semibold text-slate-300">Cancel</button>
         <button id="saveShopModalBtn" type="button" class="gold-btn flex-1 rounded-lg py-2 text-xs">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- In-Game Table Chat Modal (Players & DM) -->
+  <div id="tableChatModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-md h-[82vh] max-h-[680px] flex flex-col overflow-hidden border-teal-500/35">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display text-base font-bold text-teal-300">Table Chat</h3>
+          <p id="chatSenderSubtitle" class="text-[11px] text-slate-400">Discussing as Player</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="chatClearBtn" type="button" class="hidden text-[11px] text-slate-400 hover:text-rose-300">Clear</button>
+          <button id="closeChatModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+
+      <!-- Filter Pills (All | Questions to DM) -->
+      <div class="px-4 py-2 border-b border-slate-800/70 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+        <button type="button" data-cfilter="all" class="chat-filter-btn rounded-full border border-teal-400 bg-teal-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-teal-200">All Messages</button>
+        <button type="button" data-cfilter="dm" class="chat-filter-btn rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">DM Questions / Whispers</button>
+        <button type="button" data-cfilter="rp" class="chat-filter-btn rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">Roleplay</button>
+      </div>
+
+      <!-- Message Feed -->
+      <div id="tableChatMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+      <!-- Composer -->
+      <div class="p-3 border-t border-slate-800 bg-slate-950/80 space-y-2">
+        <div class="flex items-center gap-1.5 text-[10px]">
+          <button type="button" data-ckind="chat" class="chat-kind-btn rounded-full border border-teal-400 bg-teal-500/20 px-2.5 py-0.5 font-semibold text-teal-200">Table</button>
+          <button type="button" data-ckind="dm" class="chat-kind-btn rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-semibold text-slate-400">? Ask DM</button>
+          <button type="button" data-ckind="rp" class="chat-kind-btn rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-semibold text-slate-400">Roleplay</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="chatMessageInput" type="text" placeholder="Message table or question the DM..." class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+          <button id="chatSendBtn" type="button" class="gold-btn rounded-xl px-4 py-2 text-xs shrink-0">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Active Party Roster Modal (Visible to Players & DM) -->
+  <div id="partyRosterModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3">
+    <div class="glass-card w-full max-w-sm max-h-[80vh] flex flex-col overflow-hidden border-teal-500/40">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display text-base font-bold text-teal-300">Active Party</h3>
+          <p id="partyModalSubtitle" class="text-[11px] text-slate-400">Room QF-4821 · 0 adventurers</p>
+        </div>
+        <button id="closePartyModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="partyModalList" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+      <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/70 space-y-1.5">
+        <p class="text-[10px] text-slate-400 text-center">Playing on separate phones? Use <strong>Sync Code</strong> to share party updates.</p>
+        <div class="flex gap-2">
+          <button id="partyModalAddBtn" type="button" class="gold-btn flex-1 rounded-lg py-2 text-xs">+ Add Player</button>
+          <button id="partyModalSyncBtn" type="button" class="flex-1 rounded-lg border border-slate-600 bg-slate-800 py-2 text-xs font-semibold text-slate-200">Sync Code</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1950,6 +2122,7 @@
       victory: {
         title: 'Quest Complete!',
         text: 'You emerge from The Whispering Barrow with the twilight mist parting into pale gold morning light. Your tale is ready for the tavern—restart anytime to try another path or hero.',
+        reward: { autoAward: true, pp: 0, gp: 50, sp: 10, cp: 0, xp: 150, loot: "Elder's Commendation", recipients: 'party' },
         choices: [
           { label: 'Play The Whispering Barrow Again', next: 'start', reset: true }
         ]
@@ -2101,6 +2274,8 @@
         questLastOutcome: '',
         questScenes: JSON.parse(JSON.stringify(QUEST_SCENES)),
         coins: { gp: 18, sp: 45 },
+        dmCoins: { pp: 10, gp: 500, sp: 200, cp: 100 },
+        questAwardedNodes: [],
         inventory: ['Longbow & 20 Arrows', 'Healing Potion (2d4+2)', 'Hempen Rope (50 ft)', 'Torch ×3'],
         notes: ['Elder Rowan offered 50 GP for the Silver Signet.', 'Watch for tripwires inside the barrow entrance.'],
         fogMode: false,
@@ -2124,6 +2299,11 @@
         journalFilter: 'All',
         pendingTransactions: [],
         goldLedger: [],
+        tableChat: [
+          { id: 'cm-1', sender: 'Game Leader (DM)', role: 'dm', kind: 'chat', text: 'Welcome to the table! Use "? Ask DM" anytime to question rules, lore, or secret checks.', ts: 'Start' }
+        ],
+        chatFilter: 'all',
+        chatKind: 'chat',
         dmNpcRoster: [
           { id: 'npc-1', name: 'Elder Rowan', role: 'Village Elder', attitude: 'Friendly', note: 'Offered 50 GP for the Silver Signet.' },
           { id: 'npc-2', name: 'Halden', role: 'Merchant', attitude: 'Neutral', note: 'Ambushed on the Broken Road.' }
@@ -2180,25 +2360,49 @@
       return h;
     }
 
-    function recordGoldLedger({ hero, type, amount, reason }) {
+    const CURRENCY_GP_VALUE = { pp: 10, gp: 1, sp: 0.1, cp: 0.01 };
+    function coinToGp(amt, cur = 'gp') {
+      return Number(((Number(amt) || 0) * (CURRENCY_GP_VALUE[cur] || 1)).toFixed(2));
+    }
+    function heroTotalGp(h) {
+      if (!h) return 0;
+      const tot = (h.pp || 0) * 10 + (h.gp || 0) + (h.sp || 0) * 0.1 + (h.cp || 0) * 0.01;
+      return Number(tot.toFixed(2));
+    }
+    function ensureDmCoins() {
+      if (!state.dmCoins || typeof state.dmCoins !== 'object') {
+        state.dmCoins = { pp: 10, gp: 500, sp: 200, cp: 100 };
+      }
+      ['pp', 'gp', 'sp', 'cp'].forEach(k => {
+        if (typeof state.dmCoins[k] !== 'number' || Number.isNaN(state.dmCoins[k])) state.dmCoins[k] = 0;
+      });
+      return state.dmCoins;
+    }
+    function recordGoldLedger({ hero, type, amount, currency = 'gp', reason }) {
       state.goldLedger = state.goldLedger || [];
       const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const cur = (currency || 'gp').toLowerCase();
       state.goldLedger.unshift({
-        id: 'gl-' + Date.now() + '-' + Math.floor(Math.random() * 99),
+        id: 'gl-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        heroId: hero.id,
         heroName: hero.name.split(' ')[0],
         type,
         amount,
-        balanceAfter: hero.gp,
+        currency: cur,
+        gpValue: coinToGp(amount, cur),
+        balanceAfter: hero[cur] !== undefined ? hero[cur] : hero.gp,
         reason,
         ts
       });
-      if (state.goldLedger.length > 60) state.goldLedger.pop();
+      if (state.goldLedger.length > 100) state.goldLedger.pop();
     }
 
     function ensureHeroBag(h) {
       if (!h) return;
+      if (typeof h.pp !== 'number') h.pp = 0;
       if (typeof h.gp !== 'number') h.gp = h.id === 'lyra' ? 20 : h.id === 'bram' ? 25 : 15;
       if (typeof h.sp !== 'number') h.sp = 30;
+      if (typeof h.cp !== 'number') h.cp = 0;
       if (!Array.isArray(h.inventory)) {
         if (h.id === 'lyra') h.inventory = [{ name: 'Longbow & 20 Arrows', qty: 1, source: 'Start' }, { name: 'Hempen Rope (50 ft)', qty: 1, source: 'Start' }];
         else if (h.id === 'bram') h.inventory = [{ name: 'Warhammer & Shield', qty: 1, source: 'Start' }, { name: 'Holy Symbol', qty: 1, source: 'Start' }];
@@ -2224,11 +2428,48 @@
       }
 
       const ownerEl = document.getElementById('bagOwnerHeading');
-      if (ownerEl) ownerEl.textContent = `${h.name.split(' ')[0]}’s Pouch`;
+      if (ownerEl) ownerEl.textContent = `${h.name.split(' ')[0]}’s Coin Pouch`;
+      const pv = document.getElementById('heroPlatVal');
       const gv = document.getElementById('heroGoldVal');
       const sv = document.getElementById('heroSilverVal');
-      if (gv) gv.textContent = h.gp;
-      if (sv) sv.textContent = h.sp;
+      const cv = document.getElementById('heroCopperVal');
+      const tv = document.getElementById('heroTotalGpVal');
+      if (pv) pv.textContent = h.pp || 0;
+      if (gv) gv.textContent = h.gp || 0;
+      if (sv) sv.textContent = h.sp || 0;
+      if (cv) cv.textContent = h.cp || 0;
+      if (tv) tv.textContent = heroTotalGp(h);
+
+      const hFirst = h.name.split(' ')[0];
+      const hLogs = (state.goldLedger || []).filter(x => x.heroId === h.id || (!x.heroId && x.heroName === hFirst));
+      const addedGp = Number(hLogs.filter(x => (x.amount || 0) > 0).reduce((a, x) => a + coinToGp(x.amount, x.currency || 'gp'), 0).toFixed(2));
+      const withdrawnGp = Number(hLogs.filter(x => (x.amount || 0) < 0).reduce((a, x) => a + Math.abs(coinToGp(x.amount, x.currency || 'gp')), 0).toFixed(2));
+      const addEl = document.getElementById('heroCoinAddedVal');
+      const wdEl = document.getElementById('heroCoinWithdrawnVal');
+      if (addEl) addEl.textContent = `+${addedGp} GP`;
+      if (wdEl) wdEl.textContent = `-${withdrawnGp} GP`;
+      const cCount = document.getElementById('heroCoinLogCount');
+      if (cCount) cCount.textContent = `${hLogs.length} entr${hLogs.length === 1 ? 'y' : 'ies'}`;
+      const cList = document.getElementById('heroCoinHistoryList');
+      if (cList) {
+        if (!hLogs.length) {
+          cList.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-2">No coin activity recorded yet.</p>';
+        } else {
+          cList.innerHTML = hLogs.slice(0, 20).map(x => {
+            const pos = (x.amount || 0) >= 0;
+            const cur = (x.currency || 'gp').toUpperCase();
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-900/60 px-2.5 py-1.5 text-[11px]">
+                <div class="min-w-0">
+                  <div class="text-slate-200 truncate">${x.reason || x.type}</div>
+                  <div class="text-[9px] text-slate-500">${x.ts || ''} · Bal ${x.balanceAfter} ${cur}</div>
+                </div>
+                <span class="shrink-0 font-bold ${pos ? 'text-emerald-300' : 'text-rose-300'}">${pos ? '+' : ''}${x.amount} ${cur}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       const tSel = document.getElementById('transferToHeroSelect');
       if (tSel) {
@@ -2564,8 +2805,21 @@
       const h = getActiveHero();
       document.getElementById('headerSubtitle').textContent = `${h.player || 'Player'} · ${h.name}`;
       document.getElementById('headerHpText').textContent = `${h.hp}/${h.maxHp}`;
+      const pCountEl = document.getElementById('headerPartyCount');
+      if (pCountEl) pCountEl.textContent = String((state.heroes || []).length);
+      const pNamesEl = document.getElementById('heroPartyNamesList');
+      if (pNamesEl) {
+        const hs = state.heroes || [];
+        pNamesEl.textContent = hs.length
+          ? hs.map(x => `${x.name.split(' ')[0]} (${x.player || 'Player'})`).join(' · ')
+          : 'No adventurers joined yet';
+      }
       const muteIcon = document.getElementById('muteIcon');
-      muteIcon.setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
+      if (muteIcon) muteIcon.setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
+      const mLbl = document.getElementById('muteTextLabel');
+      if (mLbl) mLbl.textContent = state.muted ? 'Muted' : 'Sound On';
+      const dmLbl = document.getElementById('dmMuteLabel');
+      if (dmLbl) dmLbl.textContent = state.muted ? 'Muted' : 'Sound On';
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3020,11 +3274,71 @@
       return state.questScenes;
     }
 
+    function formatRewardSummary(rw) {
+      if (!rw) return '';
+      const parts = [];
+      if (rw.pp) parts.push(`+${rw.pp} PP`);
+      if (rw.gp) parts.push(`+${rw.gp} GP`);
+      if (rw.sp) parts.push(`+${rw.sp} SP`);
+      if (rw.cp) parts.push(`+${rw.cp} CP`);
+      if (rw.xp) parts.push(`+${rw.xp} XP`);
+      if (rw.loot) parts.push(rw.loot);
+      return parts.join(' · ');
+    }
+
+    function applyQuestSceneAutoReward(nodeId) {
+      const qScenes = getQuestScenes();
+      const sc = qScenes[nodeId];
+      if (!sc || !sc.reward || !sc.reward.autoAward) return;
+      state.questAwardedNodes = state.questAwardedNodes || [];
+      if (state.questAwardedNodes.includes(nodeId)) return;
+      const rw = sc.reward;
+      const summary = formatRewardSummary(rw);
+      if (!summary) return;
+      const targets = (rw.recipients === 'active' ? [getActiveHero()] : (state.heroes || [])).filter(Boolean);
+      if (!targets.length) return;
+
+      targets.forEach(hero => {
+        ensureHeroBag(hero);
+        ['pp', 'gp', 'sp', 'cp'].forEach(cur => {
+          const amt = Number(rw[cur]) || 0;
+          if (amt > 0) {
+            hero[cur] = (hero[cur] || 0) + amt;
+            recordGoldLedger({ hero, type: 'quest', amount: amt, currency: cur, reason: `Quest Reward: ${sc.title}` });
+          }
+        });
+        if (rw.loot && !hero.inventory.some(x => x.name.toLowerCase() === rw.loot.toLowerCase())) {
+          hero.inventory.unshift({ name: rw.loot, qty: 1, source: 'Quest Reward' });
+        }
+      });
+      if (rw.xp) state.partyXp = (state.partyXp || 0) + Number(rw.xp);
+      state.questAwardedNodes.push(nodeId);
+      const msg = `Auto-rewarded ${rw.recipients === 'active' ? targets[0].name.split(' ')[0] : `party (${targets.length})`} for "${sc.title}": ${summary}.`;
+      addDmLog(msg);
+      state.questLastOutcome = `${state.questLastOutcome ? state.questLastOutcome + ' ' : ''}★ Quest Reward Awarded: ${summary} (${rw.recipients === 'active' ? targets[0].name.split(' ')[0] : 'All Party'}).`;
+      showToast(`Quest reward awarded: ${summary}`);
+      renderHeroBag();
+      renderDmApprovals();
+      renderDM();
+    }
+
     function renderQuest() {
       const qScenes = getQuestScenes();
       const scene = qScenes[state.questNode] || qScenes.start || Object.values(qScenes)[0];
       document.getElementById('questSceneTitle').textContent = scene.title;
       document.getElementById('questSceneText').textContent = scene.text;
+      const rwBanner = document.getElementById('questRewardBanner');
+      const rwText = document.getElementById('questRewardBannerText');
+      if (rwBanner && rwText) {
+        const sum = scene.reward && scene.reward.autoAward ? formatRewardSummary(scene.reward) : '';
+        const awarded = (state.questAwardedNodes || []).includes(state.questNode);
+        if (sum) {
+          rwText.textContent = `${sum}${awarded ? ' (Claimed)' : ''}`;
+          rwBanner.classList.remove('hidden');
+        } else {
+          rwBanner.classList.add('hidden');
+        }
+      }
 
       const outcomeEl = document.getElementById('questLastOutcome');
       if (state.questLastOutcome) {
@@ -3036,7 +3350,13 @@
 
       const h = getActiveHero();
       const choicesEl = document.getElementById('questChoices');
-      choicesEl.innerHTML = scene.choices.map((ch, i) => {
+      const visibleChoices = scene.choices
+        .map((ch, i) => ({ ch, i }))
+        .filter(({ ch }) => !ch.reset || isDM());
+      if (!visibleChoices.length && !isDM()) {
+        choicesEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-3 text-center text-xs text-slate-400 italic">Quest complete. Waiting for the DM to start the next adventure or reset.</div>';
+      } else {
+        choicesEl.innerHTML = visibleChoices.map(({ ch, i }) => {
         let tag = '';
         if (ch.check) {
           const bonus = ch.check.skill === 'Attack'
@@ -3052,12 +3372,15 @@
           </button>
         `;
       }).join('');
+      }
 
       choicesEl.querySelectorAll('.quest-choice-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const ch = scene.choices[Number(btn.dataset.choiceIdx)];
           if (ch.reset) {
+            if (!isDM()) { showToast('Only the DM can restart the quest.'); return; }
             state.questNode = 'start';
+            state.questAwardedNodes = [];
             state.questLastOutcome = '';
             saveState();
             renderQuest();
@@ -3073,7 +3396,13 @@
             const branch = pass ? ch.success : ch.fail;
             playDiceSound(pass ? 'crit' : 'fail');
             if (branch.hpDelta) adjustHeroHp(branch.hpDelta);
-            if (branch.gp) { state.coins.gp += branch.gp; h.gp += branch.gp; }
+            if (branch.gp) {
+              state.coins.gp += branch.gp;
+              h.gp = (h.gp || 0) + branch.gp;
+              recordGoldLedger({ hero: h, type: 'quest', amount: branch.gp, currency: 'gp', reason: `Quest: ${scene.title}` });
+              renderHeroBag();
+              renderDmApprovals();
+            }
             if (branch.loot) {
               if (!state.inventory.includes(branch.loot)) state.inventory.unshift(branch.loot);
               if (!h.inventory.some(x => x.name === branch.loot)) h.inventory.unshift({ name: branch.loot, qty: 1, source: 'Quest' });
@@ -3081,9 +3410,16 @@
             }
             state.questLastOutcome = `${pass ? 'SUCCESS' : 'MISS'} — Rolled ${raw}${fmtMod(bonus)} = ${total} vs DC ${ch.check.dc}. ${branch.text}`;
             state.questNode = branch.next;
+            applyQuestSceneAutoReward(branch.next);
           } else {
             if (ch.hpDelta) adjustHeroHp(ch.hpDelta);
-            if (ch.gp) { state.coins.gp += ch.gp; h.gp += ch.gp; }
+            if (ch.gp) {
+              state.coins.gp += ch.gp;
+              h.gp = (h.gp || 0) + ch.gp;
+              recordGoldLedger({ hero: h, type: 'quest', amount: ch.gp, currency: 'gp', reason: `Quest: ${scene.title}` });
+              renderHeroBag();
+              renderDmApprovals();
+            }
             if (ch.loot) {
               if (!state.inventory.includes(ch.loot)) state.inventory.unshift(ch.loot);
               if (!h.inventory.some(x => x.name === ch.loot)) h.inventory.unshift({ name: ch.loot, qty: 1, source: 'Quest' });
@@ -3091,25 +3427,8 @@
             }
             state.questLastOutcome = ch.text;
             state.questNode = ch.next;
+            applyQuestSceneAutoReward(ch.next);
           }
-          saveState();
-          renderQuest();
-        });
-      });
-
-      document.getElementById('coinGp').textContent = state.coins.gp;
-      document.getElementById('coinSp').textContent = state.coins.sp;
-
-      const invEl = document.getElementById('inventoryList');
-      invEl.innerHTML = state.inventory.map((item, idx) => `
-        <li class="flex items-center justify-between rounded-lg bg-slate-900/70 border border-slate-800 px-3 py-2 text-xs text-slate-200">
-          <span>${item}</span>
-          <button type="button" data-inv-idx="${idx}" class="rm-inv-btn text-slate-500 hover:text-red-300"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
-        </li>
-      `).join('');
-      invEl.querySelectorAll('.rm-inv-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.inventory.splice(Number(btn.dataset.invIdx), 1);
           saveState();
           renderQuest();
         });
@@ -3600,6 +3919,7 @@
 
       // Lock Edit Quest button for Players
       document.getElementById('editQuestBtn')?.classList.toggle('hidden', !dm);
+      document.getElementById('restartQuestBtn')?.classList.toggle('hidden', !dm);
 
       // Lock Shop Manager add bar for Players
       document.getElementById('shopDmAddBar')?.classList.toggle('hidden', !dm);
@@ -3818,9 +4138,27 @@
           : 'rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300';
       }
 
-      const partyGold = (state.heroes || []).reduce((acc, h) => acc + (h.gp || 0), 0);
-      const totalSpent = ledger.filter(x => x.type === 'buy').reduce((acc, x) => acc + Math.abs(x.amount), 0);
-      const totalEarned = ledger.filter(x => x.type === 'sell' || x.type === 'quest' || (x.type === 'dm' && x.amount > 0)).reduce((acc, x) => acc + Math.abs(x.amount), 0);
+      const dmVault = ensureDmCoins();
+      const dPp = document.getElementById('dmPouchPp');
+      const dGp = document.getElementById('dmPouchGp');
+      const dSp = document.getElementById('dmPouchSp');
+      const dCp = document.getElementById('dmPouchCp');
+      if (dPp) dPp.textContent = dmVault.pp;
+      if (dGp) dGp.textContent = dmVault.gp;
+      if (dSp) dSp.textContent = dmVault.sp;
+      if (dCp) dCp.textContent = dmVault.cp;
+      const rwTarget = document.getElementById('dmRewardTargetSelect');
+      if (rwTarget) {
+        const prev = rwTarget.value || 'all';
+        const opts = ['<option value="all">All Party Members</option>']
+          .concat((state.heroes || []).map(h => `<option value="${h.id}">${h.name} (${heroTotalGp(h)} GP)</option>`));
+        rwTarget.innerHTML = opts.join('');
+        rwTarget.value = [...rwTarget.options].some(o => o.value === prev) ? prev : 'all';
+      }
+
+      const partyGold = Number((state.heroes || []).reduce((acc, h) => acc + heroTotalGp(h), 0).toFixed(2));
+      const totalSpent = Number(ledger.filter(x => x.type === 'buy' || (x.type === 'dm' && x.amount < 0)).reduce((acc, x) => acc + Math.abs(coinToGp(x.amount, x.currency || 'gp')), 0).toFixed(2));
+      const totalEarned = Number(ledger.filter(x => x.type === 'sell' || x.type === 'quest' || (x.type === 'dm' && x.amount > 0)).reduce((acc, x) => acc + Math.abs(coinToGp(x.amount, x.currency || 'gp')), 0).toFixed(2));
       const pgEl = document.getElementById('ledgerPartyGold');
       const spEl = document.getElementById('ledgerTotalSpent');
       const eaEl = document.getElementById('ledgerTotalEarned');
@@ -3927,6 +4265,130 @@
       }
     }
 
+    function renderTableChat() {
+      const msgs = Array.isArray(state.tableChat) ? state.tableChat : [];
+      const badge = document.getElementById('chatCountBadge');
+      if (badge) {
+        badge.textContent = msgs.length > 99 ? '99+' : String(msgs.length);
+        badge.classList.toggle('hidden', msgs.length === 0);
+      }
+      const sub = document.getElementById('chatSenderSubtitle');
+      if (sub) {
+        const h = getActiveHero();
+        sub.textContent = isDM() ? 'Posting as Game Leader (DM)' : `Posting as ${h.name} (${h.player || 'Player'})`;
+      }
+      document.getElementById('chatClearBtn')?.classList.toggle('hidden', !isDM());
+
+      const curFilter = state.chatFilter || 'all';
+      document.querySelectorAll('.chat-filter-btn').forEach(b => {
+        const act = b.dataset.cfilter === curFilter;
+        b.className = `chat-filter-btn rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${act ? 'border-teal-400 bg-teal-500/20 text-teal-200' : 'border-slate-700 bg-slate-900 text-slate-400'}`;
+      });
+      const curKind = state.chatKind || 'chat';
+      document.querySelectorAll('.chat-kind-btn').forEach(b => {
+        const act = b.dataset.ckind === curKind;
+        b.className = `chat-kind-btn rounded-full border px-2.5 py-0.5 font-semibold ${act ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 bg-slate-900 text-slate-400'}`;
+      });
+
+      const listEl = document.getElementById('tableChatMessages');
+      if (!listEl) return;
+      const filtered = msgs.filter(m => {
+        if (curFilter === 'all') return true;
+        return m.kind === curFilter;
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No messages here yet. Start the discussion below!</p>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(m => {
+        const isDmMsg = m.role === 'dm';
+        const isWhisper = m.kind === 'dm';
+        const isRp = m.kind === 'rp';
+        const cardCls = isDmMsg
+          ? 'border-amber-500/40 bg-amber-950/25'
+          : isWhisper
+            ? 'border-rose-500/35 bg-rose-950/20'
+            : isRp
+              ? 'border-teal-500/35 bg-teal-950/20'
+              : 'border-slate-800 bg-slate-900/80';
+        const tag = isWhisper
+          ? '<span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-200">DM Question</span>'
+          : isRp
+            ? '<span class="rounded bg-teal-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-200">Roleplay</span>'
+            : '';
+        return `
+          <div class="rounded-xl border ${cardCls} px-3 py-2 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold ${isDmMsg ? 'text-amber-300' : 'text-slate-100'}">${m.sender}</span>
+                ${tag}
+              </div>
+              <span class="text-[10px] text-slate-500 shrink-0">${m.ts || ''}</span>
+            </div>
+            <p class="text-slate-200 leading-relaxed ${isRp ? 'italic' : ''}">${m.text}</p>
+          </div>
+        `;
+      }).join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function sendTableChatMessage() {
+      const inp = document.getElementById('chatMessageInput');
+      const text = inp?.value.trim();
+      if (!text) return;
+      state.tableChat = state.tableChat || [];
+      const h = getActiveHero();
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.tableChat.push({
+        id: 'cm-' + Date.now(),
+        sender: isDM() ? 'Game Leader (DM)' : `${h.name.split(' ')[0]} (${h.player || 'Player'})`,
+        role: isDM() ? 'dm' : 'player',
+        kind: state.chatKind || 'chat',
+        text,
+        ts
+      });
+      if (state.tableChat.length > 100) state.tableChat.shift();
+      inp.value = '';
+      saveState();
+      renderTableChat();
+    }
+
+    function renderPartyRosterModal() {
+      const hs = state.heroes || [];
+      const sub = document.getElementById('partyModalSubtitle');
+      if (sub) sub.textContent = `Room ${state.roomCode || 'QF-4821'} · ${hs.length} adventurer${hs.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('partyModalList');
+      if (!listEl) return;
+      if (!hs.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No adventurers in this campaign yet. Tap <strong>+ Add Player</strong> below.</p>';
+        return;
+      }
+      listEl.innerHTML = hs.map(h => {
+        const active = h.id === state.activeHeroId;
+        const canSeeHp = isDM() || active;
+        return `
+          <div class="rounded-xl border px-3 py-2.5 text-xs ${active ? 'border-amber-400/60 bg-amber-950/20' : 'border-slate-800 bg-slate-900/75'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${h.name} ${active ? '<span class="text-[9px] text-amber-300">(You)</span>' : ''}</div>
+                <div class="text-[11px] text-slate-400 truncate">${h.player || 'Player'} · ${h.meta}</div>
+              </div>
+              <div class="text-right shrink-0 text-[10px]">
+                <div class="text-teal-300 font-bold">AC ${h.ac}</div>
+                <div class="${canSeeHp ? 'text-emerald-300' : 'text-slate-400'}">${canSeeHp ? `${h.hp}/${h.maxHp} HP` : (h.hp <= 0 ? 'Down' : 'Active')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPartyRosterModal() {
+      renderPartyRosterModal();
+      const m = document.getElementById('partyRosterModal');
+      m?.classList.remove('hidden'); m?.classList.add('flex');
+    }
+
     function renderAll() {
       switchTab(state.activeTab);
       renderHeader();
@@ -3938,6 +4400,7 @@
       renderDmShopManager();
       renderDmApprovals();
       renderJournal();
+      renderTableChat();
       applyRoleLocks();
     }
 
@@ -4243,31 +4706,13 @@
 
     // Quest & Notes
     document.getElementById('restartQuestBtn').addEventListener('click', () => {
+      if (!isDM()) { showToast('Only the DM can restart the quest.'); return; }
       state.questNode = 'start';
       state.questLastOutcome = '';
+      state.questAwardedNodes = [];
       saveState();
       renderQuest();
       showToast('Adventure restarted');
-    });
-
-    document.querySelectorAll('.coin-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.coin;
-        const delta = Number(btn.dataset.delta);
-        state.coins[type] = Math.max(0, state.coins[type] + delta);
-        saveState();
-        renderQuest();
-      });
-    });
-
-    document.getElementById('addItemBtn').addEventListener('click', () => {
-      const inp = document.getElementById('newItemInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.inventory.unshift(val);
-      inp.value = '';
-      saveState();
-      renderQuest();
     });
 
     document.getElementById('addNoteBtn').addEventListener('click', () => {
@@ -4706,6 +5151,16 @@
 
       document.getElementById('qeTitleInput').value = sc.title || '';
       document.getElementById('qeTextInput').value = sc.text || '';
+      const rw = sc.reward || {};
+      const rwAuto = document.getElementById('qeRewardAutoCheck');
+      if (rwAuto) rwAuto.checked = Boolean(rw.autoAward);
+      if (document.getElementById('qeRewardPp')) document.getElementById('qeRewardPp').value = rw.pp || 0;
+      if (document.getElementById('qeRewardGp')) document.getElementById('qeRewardGp').value = rw.gp || 0;
+      if (document.getElementById('qeRewardSp')) document.getElementById('qeRewardSp').value = rw.sp || 0;
+      if (document.getElementById('qeRewardCp')) document.getElementById('qeRewardCp').value = rw.cp || 0;
+      if (document.getElementById('qeRewardXp')) document.getElementById('qeRewardXp').value = rw.xp || 0;
+      if (document.getElementById('qeRewardLoot')) document.getElementById('qeRewardLoot').value = rw.loot || '';
+      if (document.getElementById('qeRewardRecipients')) document.getElementById('qeRewardRecipients').value = rw.recipients || 'party';
       document.getElementById('qeDelNodeBtn').classList.toggle('hidden', keys.length <= 1);
 
       const chList = document.getElementById('qeChoicesList');
@@ -4749,6 +5204,16 @@
       if (!sc) return;
       sc.title = document.getElementById('qeTitleInput').value.trim() || sc.title;
       sc.text = document.getElementById('qeTextInput').value.trim() || sc.text;
+      sc.reward = {
+        autoAward: Boolean(document.getElementById('qeRewardAutoCheck')?.checked),
+        pp: Math.max(0, Number(document.getElementById('qeRewardPp')?.value) || 0),
+        gp: Math.max(0, Number(document.getElementById('qeRewardGp')?.value) || 0),
+        sp: Math.max(0, Number(document.getElementById('qeRewardSp')?.value) || 0),
+        cp: Math.max(0, Number(document.getElementById('qeRewardCp')?.value) || 0),
+        xp: Math.max(0, Number(document.getElementById('qeRewardXp')?.value) || 0),
+        loot: (document.getElementById('qeRewardLoot')?.value || '').trim(),
+        recipients: document.getElementById('qeRewardRecipients')?.value || 'party'
+      };
       addDmLog(`Edited quest scene: ${sc.title}`);
       saveState(); renderQuestEditor(); renderQuest();
       showToast('Quest scene updated!');
@@ -4757,6 +5222,7 @@
     document.getElementById('qeJumpNodeBtn')?.addEventListener('click', () => {
       state.questNode = qeCurrentId;
       state.questLastOutcome = '';
+      applyQuestSceneAutoReward(qeCurrentId);
       closeQeModal();
       saveState(); renderQuest();
       showToast('Party jumped to selected scene!');
@@ -4992,7 +5458,7 @@
         const type = btn.dataset.hcoin;
         const delta = Number(btn.dataset.delta);
         h[type] = Math.max(0, (h[type] || 0) + delta);
-        if (type === 'gp') recordGoldLedger({ hero: h, type: 'dm', amount: delta, reason: 'DM coin adjustment' });
+        recordGoldLedger({ hero: h, type: 'dm', amount: delta, currency: type, reason: 'DM coin adjustment' });
         saveState(); renderHeroBag(); renderDmApprovals();
       });
     });
@@ -5316,6 +5782,113 @@
     bindSubMulti('lcClass', 'lcLevel', 'lcSubclass', 'lcSubLockLabel', 'lcMultiClass', 'lcMultiRow', 'lcMultiLevel', 'lcMultiSubclass', 'lcMultiSubLabel');
     bindSubMulti('pHeroClass', 'pHeroLevel', 'pHeroSubclass', 'pSubLockLabel', 'pHeroMultiClass', 'pMultiRow', 'pHeroMultiLevel', 'pHeroMultiSubclass', 'pMultiSubLabel');
     bindSubMulti('eHeroClass', 'eHeroLevel', 'eHeroSubclass', null, 'eHeroMultiClass', null, 'eHeroMultiLevel', 'eHeroMultiSubclass', null);
+
+    // In-Game Table Chat Bindings
+    const chatModal = document.getElementById('tableChatModal');
+    const closeChat = () => { chatModal?.classList.add('hidden'); chatModal?.classList.remove('flex'); };
+    document.getElementById('openChatBtn')?.addEventListener('click', () => {
+      renderTableChat();
+      chatModal?.classList.remove('hidden'); chatModal?.classList.add('flex');
+    });
+    document.getElementById('closeChatModalBtn')?.addEventListener('click', closeChat);
+    document.getElementById('chatSendBtn')?.addEventListener('click', sendTableChatMessage);
+    document.getElementById('chatMessageInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendTableChatMessage();
+    });
+    document.getElementById('chatClearBtn')?.addEventListener('click', () => {
+      if (!isDM()) return;
+      state.tableChat = [];
+      saveState(); renderTableChat();
+      showToast('Table chat cleared');
+    });
+    document.querySelectorAll('.chat-filter-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.chatFilter = b.dataset.cfilter;
+        saveState(); renderTableChat();
+      });
+    });
+    document.querySelectorAll('.chat-kind-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.chatKind = b.dataset.ckind;
+        saveState(); renderTableChat();
+      });
+    });
+
+    // Active Party Roster Modal Bindings
+    const partyModal = document.getElementById('partyRosterModal');
+    const closePartyModal = () => { partyModal?.classList.add('hidden'); partyModal?.classList.remove('flex'); };
+    document.getElementById('heroOpenPartyBtn')?.addEventListener('click', openPartyRosterModal);
+    document.getElementById('closePartyModalBtn')?.addEventListener('click', closePartyModal);
+    document.getElementById('partyModalAddBtn')?.addEventListener('click', () => {
+      closePartyModal();
+      openPlayerModal();
+    });
+    document.getElementById('partyModalSyncBtn')?.addEventListener('click', () => {
+      closePartyModal();
+      document.getElementById('openSyncModalBtn')?.click();
+    });
+
+    document.getElementById('dmQuickChatBtn')?.addEventListener('click', () => document.getElementById('openChatBtn')?.click());
+    document.getElementById('dmQuickMuteBtn')?.addEventListener('click', () => document.getElementById('muteToggleBtn')?.click());
+    document.getElementById('dmQuickRoleBtn')?.addEventListener('click', () => document.getElementById('openLoginBtn')?.click());
+
+    // DM Coin Pouch & Reward Treasury Controls
+    document.getElementById('dmTreasuryRefillBtn')?.addEventListener('click', () => {
+      if (!isDM()) return;
+      const vault = ensureDmCoins();
+      vault.gp += 100;
+      addDmLog('DM added +100 GP to the DM Coin Pouch treasury.');
+      saveState(); renderDmApprovals();
+      showToast('+100 GP added to DM Coin Pouch');
+    });
+
+    function processDmCurrencyAction(isReward) {
+      if (!isDM()) { showToast('Only the DM can distribute currency.'); return; }
+      const vault = ensureDmCoins();
+      const targetVal = document.getElementById('dmRewardTargetSelect')?.value || 'all';
+      const cur = document.getElementById('dmRewardCurrencySelect')?.value || 'gp';
+      const amt = Math.max(1, Number(document.getElementById('dmRewardAmountInput')?.value) || 1);
+      const reasonRaw = (document.getElementById('dmRewardReasonInput')?.value || '').trim();
+      const reason = reasonRaw || (isReward ? 'DM reward' : 'DM withdrawal');
+      const targets = targetVal === 'all'
+        ? (state.heroes || [])
+        : (state.heroes || []).filter(h => h.id === targetVal);
+      if (!targets.length) { showToast('No players available in the party.'); return; }
+
+      const totalNeeded = amt * targets.length;
+      if (isReward && (vault[cur] || 0) < totalNeeded) {
+        showToast(`DM pouch needs ${totalNeeded} ${cur.toUpperCase()} (has ${vault[cur] || 0}). Refill first!`);
+        return;
+      }
+
+      let totalMoved = 0;
+      targets.forEach(hero => {
+        ensureHeroBag(hero);
+        if (isReward) {
+          hero[cur] = (hero[cur] || 0) + amt;
+          vault[cur] -= amt;
+          totalMoved += amt;
+          recordGoldLedger({ hero, type: 'dm', amount: amt, currency: cur, reason });
+        } else {
+          const take = Math.min(amt, hero[cur] || 0);
+          hero[cur] = Math.max(0, (hero[cur] || 0) - take);
+          vault[cur] = (vault[cur] || 0) + take;
+          totalMoved += take;
+          if (take > 0) recordGoldLedger({ hero, type: 'dm', amount: -take, currency: cur, reason });
+        }
+      });
+
+      const targetLabel = targetVal === 'all' ? `all party (${targets.length})` : targets[0].name.split(' ')[0];
+      addDmLog(isReward
+        ? `DM rewarded +${amt} ${cur.toUpperCase()} each to ${targetLabel} (${reason}).`
+        : `DM withdrew ${totalMoved} ${cur.toUpperCase()} from ${targetLabel} (${reason}).`);
+      document.getElementById('dmRewardReasonInput').value = '';
+      saveState(); renderHeroBag(); renderDmApprovals(); renderDM();
+      showToast(isReward ? `Rewarded +${amt} ${cur.toUpperCase()} to ${targetLabel}!` : `Withdrew ${totalMoved} ${cur.toUpperCase()} to DM pouch.`);
+    }
+
+    document.getElementById('dmRewardSendBtn')?.addEventListener('click', () => processDmCurrencyAction(true));
+    document.getElementById('dmRewardTakeBtn')?.addEventListener('click', () => processDmCurrencyAction(false));
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
