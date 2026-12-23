@@ -142,6 +142,26 @@
         </button>
       </div>
 
+      <!-- Settings Bar (Available on Player Select / Login Screen) -->
+      <div class="pt-1 border-t border-slate-800/80 space-y-2">
+        <button id="loginSettingsToggleBtn" type="button" class="tap-btn w-full flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/50">
+          <span class="flex items-center gap-2">
+            <i data-lucide="settings" class="h-3.5 w-3.5 text-amber-300"></i>
+            <span>Settings</span>
+          </span>
+          <span id="loginSettingsSoundBadge" class="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">Sound: On</span>
+        </button>
+        <div id="loginSettingsPanel" class="hidden rounded-xl border border-slate-700/80 bg-slate-950/85 p-3 space-y-2 text-xs">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="font-semibold text-slate-100">In-Game Sound Effects</div>
+              <div class="text-[10px] text-slate-400">Dice rolls, crits, and level-up chimes</div>
+            </div>
+            <input id="settingSoundToggle" type="checkbox" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-amber-400 cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
       <!-- Player Setup / Full Character Creator (shown when Player role selected) -->
       <div id="loginPlayerPicker" class="hidden space-y-2.5 text-xs max-h-[54vh] overflow-y-auto pr-1">
         <div class="flex items-center justify-between">
@@ -223,7 +243,7 @@
             </div>
             <div>
               <label class="text-slate-400 block mb-0.5 text-[10px]">Level</label>
-              <input id="lcLevel" type="number" value="1" min="1" max="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+              <input id="lcLevel" type="number" value="1" min="1" max="50" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
             </div>
           </div>
 
@@ -249,7 +269,7 @@
             </div>
             <div id="lcMultiRow" class="hidden">
               <label class="text-slate-400 block mb-0.5 text-[10px]">2nd Lv</label>
-              <input id="lcMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+              <input id="lcMultiLevel" type="number" value="1" min="1" max="49" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
             </div>
           </div>
           <p class="text-[10px] text-amber-300/80 italic">Subclasses unlock inside active gameplay when a class reaches Level 3.</p>
@@ -456,6 +476,27 @@
           <span class="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] uppercase">Pick</span>
         </button>
 
+        <!-- Exponential Level & XP Progress (Lv 1–50) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-amber-300">Level <span id="heroLevelNum">1</span> <span class="text-[10px] font-normal text-slate-400">/ 50</span></span>
+            <span id="heroXpReadout" class="font-semibold text-slate-300">0 / 100 XP</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-900 border border-slate-700/80">
+            <div id="heroXpBar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span id="heroNextMilestoneText">Next reward: Lv 2 Talent</span>
+            <button id="heroOpenXpTableBtn" type="button" class="text-amber-300/90 hover:underline">XP Curve</button>
+          </div>
+        </div>
+
+        <!-- Level-Up Skill / Talent Reward Banner -->
+        <button id="heroLevelRewardBanner" type="button" class="hidden tap-btn w-full rounded-xl border border-emerald-400/60 bg-emerald-950/35 px-3 py-2 text-left text-xs font-semibold text-emerald-200 flex items-center justify-between gap-2">
+          <span id="heroLevelRewardBannerText">★ Level-Up Reward Ready! Pick a new skill or talent.</span>
+          <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] uppercase">Claim</span>
+        </button>
+
         <!-- HP Bar -->
         <div>
           <div class="flex items-center justify-between text-xs mb-1">
@@ -507,6 +548,15 @@
             <div id="heroPassiveIns" class="text-sm font-bold text-teal-300">12</div>
           </div>
         </div>
+      </div>
+
+      <!-- Unlocked Talents & Level Milestones -->
+      <div id="heroTalentsCard" class="glass-card p-4 space-y-2 hidden">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Unlocked Talents &amp; Perks</h3>
+          <span id="heroTalentsCount" class="text-[10px] text-slate-400">0</span>
+        </div>
+        <div id="heroTalentsList" class="space-y-1.5"></div>
       </div>
 
       <!-- Ability Scores (tap to roll) -->
@@ -741,12 +791,9 @@
             Secrets: Shown
           </button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
           <button id="dmQuickChatBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-teal-500/40 bg-teal-950/35 py-1.5 text-[11px] font-semibold text-teal-200">
             <i data-lucide="message-square" class="h-3.5 w-3.5"></i> Table Chat
-          </button>
-          <button id="dmQuickMuteBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 py-1.5 text-[11px] font-semibold text-slate-200">
-            <i data-lucide="volume-2" class="h-3.5 w-3.5"></i> <span id="dmMuteLabel">Sound On</span>
           </button>
           <button id="dmQuickRoleBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/35 py-1.5 text-[11px] font-semibold text-amber-200">
             Switch Role
@@ -776,9 +823,18 @@
             <span id="partyXpDisplay" class="text-[11px] font-bold text-teal-300">Party XP: 900</span>
           </div>
           <div id="dmPartyStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-          <div class="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+          <div class="mt-2 grid grid-cols-4 gap-1.5">
             <button type="button" data-xp-add="50" class="dm-xp-btn tap-btn rounded-lg border border-teal-800/60 bg-teal-950/40 py-1 text-[11px] font-semibold text-teal-300">+50 XP</button>
             <button type="button" data-xp-add="150" class="dm-xp-btn tap-btn rounded-lg border border-teal-700/60 bg-teal-950/50 py-1 text-[11px] font-semibold text-teal-200">+150 XP</button>
+            <button type="button" data-xp-add="500" class="dm-xp-btn tap-btn rounded-lg border border-cyan-700/60 bg-cyan-950/50 py-1 text-[11px] font-semibold text-cyan-200">+500 XP</button>
+            <button type="button" data-xp-add="2500" class="dm-xp-btn tap-btn rounded-lg border border-amber-600/60 bg-amber-950/40 py-1 text-[11px] font-semibold text-amber-200">+2.5k XP</button>
+          </div>
+          <div class="mt-1.5 flex gap-1.5 items-center">
+            <select id="dmXpTargetSelect" class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white"></select>
+            <input id="dmXpCustomInput" type="number" min="1" value="1000" class="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-center text-[11px] font-bold text-white" />
+            <button id="dmXpCustomBtn" type="button" class="tap-btn rounded-lg border border-teal-500/50 bg-teal-950/50 px-2.5 py-1 text-[11px] font-bold text-teal-200">+XP</button>
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-1.5">
             <button id="dmAwardLootBtn" type="button" class="tap-btn rounded-lg border border-amber-700/60 bg-amber-950/40 py-1 text-[11px] font-semibold text-amber-300">+15 GP Loot</button>
             <button id="dmTakeLootBtn" type="button" class="tap-btn rounded-lg border border-slate-700 bg-slate-800/80 py-1 text-[11px] font-semibold text-slate-300">-10 GP</button>
             <button id="dmPartyFullRestBtn" type="button" class="tap-btn rounded-lg border border-emerald-700/60 bg-emerald-950/40 py-1 text-[11px] font-semibold text-emerald-300">Full Heal All</button>
@@ -1000,16 +1056,12 @@
           <span id="journalCountBadge" class="shrink-0 rounded-full border border-teal-500/40 bg-teal-950/40 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">0 entries</span>
         </div>
 
-        <!-- Moved Table Controls (Chat, Sound/Music, Switch Role) -->
-        <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800">
+        <!-- Moved Table Controls (Chat, Switch Role) -->
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
           <button id="openChatBtn" type="button" class="tap-btn relative flex items-center justify-center gap-1 rounded-lg border border-teal-500/40 bg-teal-950/35 py-2 text-[11px] font-semibold text-teal-200">
             <i data-lucide="message-square" class="h-3.5 w-3.5"></i>
             <span>Chat</span>
             <span id="chatCountBadge" class="hidden rounded-full bg-teal-500 px-1.5 text-[9px] font-bold text-slate-950">0</span>
-          </button>
-          <button id="muteToggleBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 py-2 text-[11px] font-semibold text-slate-200">
-            <i id="muteIcon" data-lucide="volume-2" class="h-3.5 w-3.5"></i>
-            <span id="muteTextLabel">Sound On</span>
           </button>
           <button id="openLoginBtn" type="button" class="tap-btn flex items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-950/35 py-2 text-[11px] font-semibold text-amber-200">
             <span id="roleHeaderBadge">Player</span>
@@ -1159,7 +1211,7 @@
           </div>
           <div>
             <label class="text-slate-400 block mb-1">Level</label>
-            <input id="eHeroLevel" type="number" value="1" min="1" max="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+            <input id="eHeroLevel" type="number" value="1" min="1" max="50" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
           </div>
           <div>
             <label class="text-slate-400 block mb-1">Subclass</label>
@@ -1189,7 +1241,7 @@
           </div>
           <div>
             <label class="text-slate-400 block mb-1">2nd Lv</label>
-            <input id="eHeroMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+            <input id="eHeroMultiLevel" type="number" value="1" min="1" max="49" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
           </div>
           <div>
             <label class="text-slate-400 block mb-1">2nd Sub</label>
@@ -1332,7 +1384,7 @@
           </div>
           <div>
             <label class="text-slate-400 block mb-1">Level</label>
-            <input id="pHeroLevel" type="number" value="1" min="1" max="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-center text-white" />
+            <input id="pHeroLevel" type="number" value="1" min="1" max="50" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-center text-white" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -1356,7 +1408,7 @@
           </div>
           <div id="pMultiRow" class="hidden">
             <label class="text-slate-400 block mb-1">2nd Lv</label>
-            <input id="pHeroMultiLevel" type="number" value="1" min="1" max="19" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
+            <input id="pHeroMultiLevel" type="number" value="1" min="1" max="49" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-white" />
           </div>
         </div>
         <p class="text-[10px] text-amber-300/80 italic">Subclasses are chosen in-game via Edit Stats once a class hits Level 3.</p>
@@ -1851,6 +1903,35 @@
           <button id="partyModalSyncBtn" type="button" class="flex-1 rounded-lg border border-slate-600 bg-slate-800 py-2 text-xs font-semibold text-slate-200">Sync Code</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- LEVEL-UP REWARD MODAL -->
+  <div id="levelUpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border border-emerald-500/40 bg-[#151b24] p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="levelUpModalTitle" class="font-display text-base font-bold text-emerald-300">Level-Up Reward!</h3>
+          <p id="levelUpModalSub" class="text-[11px] text-slate-400">Choose your newly unlocked skill or talent.</p>
+        </div>
+        <button id="closeLevelUpModalBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="levelUpModalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- XP CURVE MODAL (LV 1-50) -->
+  <div id="xpCurveModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border border-amber-500/40 bg-[#151b24] p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-base font-bold text-amber-300">Exponential XP Curve (Lv 1–50)</h3>
+          <p class="text-[11px] text-slate-400">Cumulative XP &amp; milestone rewards per level</p>
+        </div>
+        <button id="closeXpCurveModalBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="xpCurveTableBody" class="space-y-1 text-xs"></div>
     </div>
   </div>
 
@@ -2360,6 +2441,116 @@
       return h;
     }
 
+
+    // === EXPONENTIAL LEVELING ENGINE (LEVEL 1 -> 50) ===
+    const MAX_LEVEL = 50;
+    const LEVEL_TALENTS = [
+      { id: 't-alert', name: 'Alert Instinct', tier: 1, desc: '+5 initiative focus & advantage against surprise.' },
+      { id: 't-tough', name: 'Iron Vitality', tier: 1, desc: '+10 Max HP immediately upon selection.', bonusHp: 10 },
+      { id: 't-swift', name: 'Fleet Footed', tier: 1, desc: '+5 ft movement speed.', bonusSpeed: 5 },
+      { id: 't-warden', name: 'Stalwart Guard', tier: 1, desc: '+1 Armor Class permanently.', bonusAc: 1 },
+      { id: 't-focused', name: 'Keen Focus', tier: 2, desc: '+1 to any lowest ability score (auto-applied).', bonusStat: 'auto' },
+      { id: 't-spell', name: 'Arcane Surge', tier: 2, desc: 'Unlocks an extra Lv 1 spell slot charge.', bonusSlot: true },
+      { id: 't-striker', name: 'Relentless Striker', tier: 2, desc: '+1 Weapon Attack bonus.', bonusAtk: 1 },
+      { id: 't-tactician', name: 'Battlefield Tactics', tier: 3, desc: 'Grant allies +1 AC / positioning edge once per rest.' },
+      { id: 't-vanguard', name: 'Mythic Resilience', tier: 3, desc: '+20 Max HP and +1 AC.', bonusHp: 20, bonusAc: 1 },
+      { id: 't-savant', name: 'Grandmaster Savant', tier: 4, desc: '+2 Weapon Attack bonus & +15 Max HP.', bonusAtk: 2, bonusHp: 15 },
+      { id: 't-apex', name: 'Apex Ascendance', tier: 5, desc: '+30 Max HP, +2 AC, and +10 ft Speed.', bonusHp: 30, bonusAc: 2, bonusSpeed: 10 }
+    ];
+
+    function xpForLevel(lvl) {
+      const L = Math.max(1, Math.min(MAX_LEVEL, Math.floor(lvl)));
+      if (L <= 1) return 0;
+      return Math.round((100 * Math.pow(L - 1, 2.15) * Math.pow(1.05, L - 2)) / 10) * 10;
+    }
+
+    function fmtXp(n) {
+      const v = Math.round(n || 0);
+      if (v >= 1000000) return (v / 1000000).toFixed(2) + 'M';
+      if (v >= 10000) return (v / 1000).toFixed(1) + 'k';
+      return v.toLocaleString();
+    }
+
+    function getLevelMilestone(lvl) {
+      if (lvl === 3) return { kind: 'subclass', label: 'Subclass Unlock' };
+      if (lvl % 5 === 0) return { kind: 'talent', label: `Lv ${lvl} Tier Talent` };
+      if (lvl % 4 === 0) return { kind: 'skill', label: `Lv ${lvl} New Skill` };
+      if (lvl === 2) return { kind: 'talent', label: 'Lv 2 Starter Talent' };
+      return null;
+    }
+
+    function nextMilestoneLabel(lvl) {
+      for (let i = lvl + 1; i <= MAX_LEVEL; i++) {
+        const ms = getLevelMilestone(i);
+        if (ms) return `Next reward: ${ms.label} (${fmtXp(xpForLevel(i))} XP)`;
+      }
+      return 'Max Level 50 reached!';
+    }
+
+    function ensureHeroProgression(h) {
+      if (!h) return;
+      h.level = Math.max(1, Math.min(MAX_LEVEL, Math.floor(h.level || 1)));
+      if (typeof h.xp !== 'number' || Number.isNaN(h.xp)) h.xp = xpForLevel(h.level);
+      if (!Array.isArray(h.talents)) h.talents = [];
+      if (!Array.isArray(h.pendingRewards)) h.pendingRewards = [];
+      h.prof = 2 + Math.floor((h.level - 1) / 4);
+    }
+
+    function applyTalentEffects(h, t) {
+      if (t.bonusHp) { h.maxHp = (h.maxHp || 10) + t.bonusHp; h.hp = Math.min(h.maxHp, (h.hp || 10) + t.bonusHp); }
+      if (t.bonusAc) h.ac = (h.ac || 10) + t.bonusAc;
+      if (t.bonusSpeed) h.speed = (h.speed || 30) + t.bonusSpeed;
+      if (t.bonusAtk) h.atkBonus = (h.atkBonus || 0) + t.bonusAtk;
+      if (t.bonusSlot && Array.isArray(h.spellSlots)) {
+        const s1 = h.spellSlots.find(s => s.level === 1);
+        if (s1) { s1.max += 1; s1.used = Math.max(0, s1.used); }
+        else h.spellSlots.push({ level: 1, max: 1, used: 0 });
+      }
+      if (t.bonusStat === 'auto' && h.stats) {
+        const lowestKey = Object.keys(h.stats).reduce((a, b) => (h.stats[a] <= h.stats[b] ? a : b));
+        h.stats[lowestKey] = Math.min(30, (h.stats[lowestKey] || 10) + 1);
+      }
+    }
+
+    function grantHeroXp(hero, amount, reason = 'XP gained') {
+      if (!hero || !amount) return 0;
+      ensureHeroProgression(hero);
+      const gain = Math.round(Number(amount) || 0);
+      if (gain <= 0) return 0;
+      hero.xp = Math.max(0, (hero.xp || 0) + gain);
+      let leveled = 0;
+      while (hero.level < MAX_LEVEL && hero.xp >= xpForLevel(hero.level + 1)) {
+        hero.level += 1;
+        leveled += 1;
+        hero.prof = 2 + Math.floor((hero.level - 1) / 4);
+        const hpGain = 6 + Math.max(1, mod((hero.stats && hero.stats.CON) || 10));
+        hero.maxHp = (hero.maxHp || 10) + hpGain;
+        hero.hp = Math.min(hero.maxHp, (hero.hp || 0) + hpGain);
+        if (hero.meta) {
+          hero.meta = hero.meta.replace(/Lv\s*\d+/i, `Lv ${hero.level}`);
+        }
+        const ms = getLevelMilestone(hero.level);
+        if (ms && (ms.kind === 'skill' || ms.kind === 'talent')) {
+          hero.pendingRewards.push({ level: hero.level, kind: ms.kind, label: ms.label });
+        }
+        addDmLog(`LEVEL UP! ${hero.name.split(' ')[0]} reached Level ${hero.level} (+${hpGain} HP, Prof ${fmtMod(hero.prof)})${ms ? ` — Unlocked: ${ms.label}!` : ''}`);
+      }
+      if (leveled > 0) {
+        playDiceSound('crit');
+        showToast(`🎉 ${hero.name.split(' ')[0]} leveled up to Lv ${hero.level}!`);
+      }
+      return leveled;
+    }
+
+    function grantXpToTargets(targets, amount, reason = 'XP reward') {
+      const amt = Math.round(Number(amount) || 0);
+      if (amt <= 0) return;
+      state.partyXp = (state.partyXp || 0) + amt;
+      let anyLevel = false;
+      targets.forEach(h => { if (grantHeroXp(h, amt, reason) > 0) anyLevel = true; });
+      if (!anyLevel) showToast(`+${fmtXp(amt)} XP awarded!`);
+    }
+
     const CURRENCY_GP_VALUE = { pp: 10, gp: 1, sp: 0.1, cp: 0.01 };
     function coinToGp(amt, cur = 'gp') {
       return Number(((Number(amt) || 0) * (CURRENCY_GP_VALUE[cur] || 1)).toFixed(2));
@@ -2814,12 +3005,6 @@
           ? hs.map(x => `${x.name.split(' ')[0]} (${x.player || 'Player'})`).join(' · ')
           : 'No adventurers joined yet';
       }
-      const muteIcon = document.getElementById('muteIcon');
-      if (muteIcon) muteIcon.setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
-      const mLbl = document.getElementById('muteTextLabel');
-      if (mLbl) mLbl.textContent = state.muted ? 'Muted' : 'Sound On';
-      const dmLbl = document.getElementById('dmMuteLabel');
-      if (dmLbl) dmLbl.textContent = state.muted ? 'Muted' : 'Sound On';
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2931,7 +3116,52 @@
       document.getElementById('heroAC').textContent = h.ac;
       document.getElementById('heroInit').textContent = fmtMod(mod(h.stats.DEX));
       document.getElementById('heroSpeed').textContent = `${h.speed} ft`;
+      ensureHeroProgression(h);
       document.getElementById('heroProf').textContent = fmtMod(h.prof);
+      const lvlNum = document.getElementById('heroLevelNum');
+      const xpOut = document.getElementById('heroXpReadout');
+      const xpBar = document.getElementById('heroXpBar');
+      const msText = document.getElementById('heroNextMilestoneText');
+      if (lvlNum) lvlNum.textContent = h.level;
+      const curFloor = xpForLevel(h.level);
+      const nextFloor = h.level >= MAX_LEVEL ? curFloor : xpForLevel(h.level + 1);
+      const xpPct = h.level >= MAX_LEVEL
+        ? 100
+        : Math.max(0, Math.min(100, Math.round(((h.xp - curFloor) / Math.max(1, nextFloor - curFloor)) * 100)));
+      if (xpOut) xpOut.textContent = h.level >= MAX_LEVEL ? `${fmtXp(h.xp)} XP (MAX)` : `${fmtXp(h.xp)} / ${fmtXp(nextFloor)} XP (${xpPct}%)`;
+      if (xpBar) xpBar.style.width = `${xpPct}%`;
+      if (msText) msText.textContent = nextMilestoneLabel(h.level);
+
+      const rwBan = document.getElementById('heroLevelRewardBanner');
+      const rwBanTxt = document.getElementById('heroLevelRewardBannerText');
+      const pRew = h.pendingRewards || [];
+      if (rwBan && rwBanTxt) {
+        if (pRew.length) {
+          rwBanTxt.textContent = `★ ${pRew.length} Level-Up Reward${pRew.length > 1 ? 's' : ''} Ready! (${pRew[0].label})`;
+          rwBan.classList.remove('hidden');
+        } else {
+          rwBan.classList.add('hidden');
+        }
+      }
+
+      const tCard = document.getElementById('heroTalentsCard');
+      const tList = document.getElementById('heroTalentsList');
+      const tCnt = document.getElementById('heroTalentsCount');
+      const unlockedT = h.talents || [];
+      if (tCard && tList) {
+        if (!unlockedT.length) {
+          tCard.classList.add('hidden');
+        } else {
+          tCard.classList.remove('hidden');
+          if (tCnt) tCnt.textContent = `${unlockedT.length}`;
+          tList.innerHTML = unlockedT.map(t => `
+            <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-2.5 py-1.5 text-xs">
+              <div class="font-bold text-emerald-200">${t.name} <span class="text-[9px] text-slate-400 font-normal">Lv ${t.level || '?'}</span></div>
+              <div class="text-[10px] text-slate-300">${t.desc || ''}</div>
+            </div>
+          `).join('');
+        }
+      }
       const pPer = 10 + mod(h.stats.WIS) + (h.proficientSkills.includes('Perception') ? h.prof : 0);
       const pInv = 10 + mod(h.stats.INT) + (h.proficientSkills.includes('Investigation') ? h.prof : 0);
       const pIns = 10 + mod(h.stats.WIS) + (h.proficientSkills.includes('Insight') ? h.prof : 0);
@@ -3311,7 +3541,7 @@
           hero.inventory.unshift({ name: rw.loot, qty: 1, source: 'Quest Reward' });
         }
       });
-      if (rw.xp) state.partyXp = (state.partyXp || 0) + Number(rw.xp);
+      if (rw.xp) grantXpToTargets(targets, Number(rw.xp), `Quest: ${sc.title}`);
       state.questAwardedNodes.push(nodeId);
       const msg = `Auto-rewarded ${rw.recipients === 'active' ? targets[0].name.split(' ')[0] : `party (${targets.length})`} for "${sc.title}": ${summary}.`;
       addDmLog(msg);
@@ -3529,7 +3759,15 @@
       if (pcEl) pcEl.textContent = `${state.heroes.length} players`;
 
       const xpEl = document.getElementById('partyXpDisplay');
-      if (xpEl) xpEl.textContent = `Party XP: ${state.partyXp || 0}`;
+      if (xpEl) xpEl.textContent = `Party XP: ${fmtXp(state.partyXp || 0)}`;
+      const xpSel = document.getElementById('dmXpTargetSelect');
+      if (xpSel) {
+        const prev = xpSel.value || 'all';
+        const opts = ['<option value="all">All Party Members</option>']
+          .concat((state.heroes || []).map(h => { ensureHeroProgression(h); return `<option value="${h.id}">${h.name} (Lv ${h.level} · ${fmtXp(h.xp)} XP)</option>`; }));
+        xpSel.innerHTML = opts.join('');
+        xpSel.value = [...xpSel.options].some(o => o.value === prev) ? prev : 'all';
+      }
 
       // Party Strip
       const partyEl = document.getElementById('dmPartyStrip');
@@ -4409,12 +4647,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('muteToggleBtn').addEventListener('click', () => {
-      state.muted = !state.muted;
-      saveState();
-      renderHeader();
-      showToast(state.muted ? 'Sound muted' : 'Sound enabled');
-    });
+
 
     document.getElementById('heroQuickHpBtn').addEventListener('click', () => switchTab('hero'));
 
@@ -4674,7 +4907,7 @@
       h.player = document.getElementById('eHeroPlayer').value.trim() || h.player || 'Player';
       h.name = document.getElementById('eHeroName').value.trim() || h.name;
       h.cls = document.getElementById('eHeroClass')?.value || h.cls || 'Fighter';
-      h.level = Math.max(1, Math.min(20, Number(document.getElementById('eHeroLevel')?.value) || 1));
+      h.level = Math.max(1, Math.min(50, Number(document.getElementById('eHeroLevel')?.value) || 1));
       h.subclass = h.level >= 3 ? (document.getElementById('eHeroSubclass')?.value || '') : '';
       h.multiClass = document.getElementById('eHeroMultiClass')?.value || '';
       h.multiLevel = Math.max(1, Number(document.getElementById('eHeroMultiLevel')?.value) || 1);
@@ -4738,15 +4971,26 @@
       renderDM();
     });
 
+    function dispatchDmXpAward(gain) {
+      if (!isDM()) { showToast('Only the DM can award XP.'); return; }
+      const targetVal = document.getElementById('dmXpTargetSelect')?.value || 'all';
+      const targets = targetVal === 'all'
+        ? (state.heroes || [])
+        : (state.heroes || []).filter(h => h.id === targetVal);
+      if (!targets.length) { showToast('No players in the party yet.'); return; }
+      const label = targetVal === 'all' ? `party (${targets.length})` : targets[0].name.split(' ')[0];
+      addDmLog(`Awarded +${fmtXp(gain)} XP to ${label}.`);
+      grantXpToTargets(targets, gain, 'DM XP award');
+      saveState(); renderHero(); renderDM();
+    }
+
     document.querySelectorAll('.dm-xp-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const gain = Number(btn.dataset.xpAdd);
-        state.partyXp = (state.partyXp || 0) + gain;
-        addDmLog(`Awarded +${gain} XP to the party (Total: ${state.partyXp}).`);
-        saveState();
-        renderDM();
-        showToast(`+${gain} XP awarded!`);
-      });
+      btn.addEventListener('click', () => dispatchDmXpAward(Number(btn.dataset.xpAdd)));
+    });
+
+    document.getElementById('dmXpCustomBtn')?.addEventListener('click', () => {
+      const val = Math.max(1, Number(document.getElementById('dmXpCustomInput')?.value) || 100);
+      dispatchDmXpAward(val);
     });
 
     document.getElementById('dmAwardLootBtn')?.addEventListener('click', () => {
@@ -4959,7 +5203,7 @@
       const race = document.getElementById('pHeroRace').value;
       const cls = document.getElementById('pHeroClass').value;
       const bg = document.getElementById('pHeroBg').value;
-      const lvl = Math.max(1, Math.min(20, Number(document.getElementById('pHeroLevel').value) || 1));
+      const lvl = Math.max(1, Math.min(50, Number(document.getElementById('pHeroLevel').value) || 1));
       const prof = 2 + Math.floor((lvl - 1) / 4);
       const maxHp = Math.max(1, Number(document.getElementById('pHeroHp').value) || 12);
       const ac = Math.max(1, Number(document.getElementById('pHeroAc').value) || 14);
@@ -5700,7 +5944,7 @@
       const race = document.getElementById('lcRace').value;
       const cls = document.getElementById('lcClass').value;
       const bg = document.getElementById('lcBg').value;
-      const lvl = Math.max(1, Math.min(20, Number(document.getElementById('lcLevel').value) || 1));
+      const lvl = Math.max(1, Math.min(50, Number(document.getElementById('lcLevel').value) || 1));
       const prof = 2 + Math.floor((lvl - 1) / 4);
       const maxHp = Math.max(1, Number(document.getElementById('lcHp').value) || 12);
       const ac = Math.max(1, Number(document.getElementById('lcAc').value) || 14);
@@ -5829,7 +6073,6 @@
     });
 
     document.getElementById('dmQuickChatBtn')?.addEventListener('click', () => document.getElementById('openChatBtn')?.click());
-    document.getElementById('dmQuickMuteBtn')?.addEventListener('click', () => document.getElementById('muteToggleBtn')?.click());
     document.getElementById('dmQuickRoleBtn')?.addEventListener('click', () => document.getElementById('openLoginBtn')?.click());
 
     // DM Coin Pouch & Reward Treasury Controls
@@ -5890,9 +6133,132 @@
     document.getElementById('dmRewardSendBtn')?.addEventListener('click', () => processDmCurrencyAction(true));
     document.getElementById('dmRewardTakeBtn')?.addEventListener('click', () => processDmCurrencyAction(false));
 
+    // Level-Up Reward Modal & XP Curve Modal
+    function openLevelUpModal() {
+      const h = getActiveHero();
+      ensureHeroProgression(h);
+      const pending = h.pendingRewards || [];
+      if (!pending.length) { showToast('No pending level-up rewards.'); return; }
+      const rew = pending[0];
+      document.getElementById('levelUpModalTitle').textContent = `${h.name.split(' ')[0]} — ${rew.label}!`;
+      document.getElementById('levelUpModalSub').textContent = rew.kind === 'skill'
+        ? 'Pick 1 new proficient skill to master.'
+        : 'Pick 1 new talent perk to unlock permanently.';
+      const body = document.getElementById('levelUpModalBody');
+
+      if (rew.kind === 'skill') {
+        const available = SKILLS.filter(s => !(h.proficientSkills || []).includes(s.name));
+        body.innerHTML = `<div class="grid grid-cols-2 gap-1.5">${available.map(s => `
+          <button type="button" data-pick-skill="${s.name}" class="lvl-pick-skill tap-btn rounded-xl border border-slate-700 bg-slate-900/90 p-2 text-left text-xs hover:border-emerald-400/60">
+            <div class="font-bold text-white">${s.name}</div>
+            <div class="text-[10px] text-slate-400">${s.stat}</div>
+          </button>
+        `).join('')}</div>`;
+        body.querySelectorAll('.lvl-pick-skill').forEach(b => {
+          b.addEventListener('click', () => {
+            const sk = b.dataset.pickSkill;
+            h.proficientSkills = h.proficientSkills || [];
+            if (!h.proficientSkills.includes(sk)) h.proficientSkills.push(sk);
+            h.pendingRewards.shift();
+            addDmLog(`${h.name.split(' ')[0]} mastered new skill: ${sk} (Lv ${rew.level}).`);
+            saveState(); renderHero();
+            document.getElementById('levelUpModal').classList.add('hidden');
+            showToast(`Mastered skill: ${sk}!`);
+            if (h.pendingRewards.length) setTimeout(openLevelUpModal, 250);
+          });
+        });
+      } else {
+        const ownedIds = (h.talents || []).map(t => t.id);
+        const maxTier = Math.max(1, Math.min(5, Math.ceil(rew.level / 8)));
+        const pool = LEVEL_TALENTS.filter(t => t.tier <= maxTier + 1 && !ownedIds.includes(t.id));
+        const showPool = pool.length ? pool.slice(0, 6) : LEVEL_TALENTS.slice(0, 4);
+        body.innerHTML = `<div class="space-y-2">${showPool.map(t => `
+          <button type="button" data-pick-talent="${t.id}" class="lvl-pick-talent tap-btn w-full rounded-xl border border-slate-700 bg-slate-900/90 p-3 text-left hover:border-emerald-400/60">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-emerald-200 text-xs">${t.name}</span>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-300">Tier ${t.tier}</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${t.desc}</div>
+          </button>
+        `).join('')}</div>`;
+        body.querySelectorAll('.lvl-pick-talent').forEach(b => {
+          b.addEventListener('click', () => {
+            const t = LEVEL_TALENTS.find(x => x.id === b.dataset.pickTalent);
+            if (!t) return;
+            h.talents = h.talents || [];
+            h.talents.push({ ...t, level: rew.level });
+            applyTalentEffects(h, t);
+            h.pendingRewards.shift();
+            addDmLog(`${h.name.split(' ')[0]} unlocked talent: ${t.name} (Lv ${rew.level}).`);
+            saveState(); renderHero(); renderHeader();
+            document.getElementById('levelUpModal').classList.add('hidden');
+            showToast(`Unlocked talent: ${t.name}!`);
+            if (h.pendingRewards.length) setTimeout(openLevelUpModal, 250);
+          });
+        });
+      }
+
+      document.getElementById('levelUpModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('heroLevelRewardBanner')?.addEventListener('click', openLevelUpModal);
+    document.getElementById('closeLevelUpModalBtn')?.addEventListener('click', () => document.getElementById('levelUpModal').classList.add('hidden'));
+
+    document.getElementById('heroOpenXpTableBtn')?.addEventListener('click', () => {
+      const h = getActiveHero();
+      ensureHeroProgression(h);
+      const tbody = document.getElementById('xpCurveTableBody');
+      const rows = [];
+      for (let i = 1; i <= MAX_LEVEL; i++) {
+        const ms = getLevelMilestone(i);
+        const active = i === h.level;
+        rows.push(`
+          <div class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 ${active ? 'border border-amber-400/60 bg-amber-950/35 text-amber-200 font-bold' : 'bg-slate-900/60 text-slate-300'}">
+            <span>Lv ${i}${active ? ' (You)' : ''}</span>
+            <span class="text-[10px] ${ms ? 'text-emerald-300 font-semibold' : 'text-slate-500'}">${ms ? ms.label : `Prof +${2 + Math.floor((i - 1) / 4)}`}</span>
+            <span class="tabular-nums font-semibold text-amber-200">${fmtXp(xpForLevel(i))} XP</span>
+          </div>
+        `);
+      }
+      tbody.innerHTML = rows.join('');
+      document.getElementById('xpCurveModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('closeXpCurveModalBtn')?.addEventListener('click', () => document.getElementById('xpCurveModal').classList.add('hidden'));
+
+    // Player Select Screen Settings (In-Game Sound Toggle)
+    function syncLoginSettingsUI() {
+      const cb = document.getElementById('settingSoundToggle');
+      const badge = document.getElementById('loginSettingsSoundBadge');
+      const soundOn = !state.muted;
+      if (cb) cb.checked = soundOn;
+      if (badge) {
+        badge.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+        badge.className = soundOn
+          ? 'rounded-full border border-emerald-500/40 bg-emerald-950/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300'
+          : 'rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-400';
+      }
+    }
+
+    document.getElementById('loginSettingsToggleBtn')?.addEventListener('click', () => {
+      const panel = document.getElementById('loginSettingsPanel');
+      if (panel) panel.classList.toggle('hidden');
+      syncLoginSettingsUI();
+    });
+
+    document.getElementById('settingSoundToggle')?.addEventListener('change', (e) => {
+      state.muted = !e.target.checked;
+      saveState();
+      syncLoginSettingsUI();
+      showToast(state.muted ? 'In-game sound turned off' : 'In-game sound turned on');
+      if (!state.muted) playDiceSound('roll');
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      syncLoginSettingsUI();
       if (!state.loggedIn) openLoginScreen();
       else enterGameScreen();
     });
